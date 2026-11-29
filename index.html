@@ -128,7 +128,7 @@ const fail=e=>bar((HINT[e&&e.code]||"")+" ["+((e&&(e.code||e.message))||e)+"]");
 addEventListener("error",e=>bar("Error: "+e.message));
 addEventListener("unhandledrejection",e=>fail(e.reason));
 const B="https://www.gstatic.com/firebasejs/10.14.1/";
-let auth,db,LD,doc,increment,writeBatch,serverTimestamp,updateDoc,setDoc,collection,addDoc,deleteDoc,onSnapshot,query,orderBy,onAuthStateChanged,signInWithEmailAndPassword,signOut;
+let SA,mkUser,auth,db,LD,doc,increment,writeBatch,serverTimestamp,updateDoc,setDoc,collection,addDoc,deleteDoc,onSnapshot,query,orderBy,onAuthStateChanged,signInWithEmailAndPassword,signOut;
 try{
 const ld=(b,s)=>Promise.all(["app","auth","firestore"].map(n=>import(b+s[0]+n+s[1])));
 let m;try{m=await ld(B+"firebase-",["",".js"])}catch(e){m=await ld("https://cdn.jsdelivr.net/npm/firebase@10.14.1/",["","/+esm"])}
@@ -144,7 +144,7 @@ let L={name:"Ragdoll Baller League",season:"Season 1",teams:[],matches:[],logos:
 const $=s=>document.querySelector(s);
 let R=location.hash.slice(1);
 let D={t:"",b:"",f:null,u:""};const PT={};
-let M=null,MR=false,ML=[],GM=false,unsubM,unsubA,SA,mkUser;
+let M=null,MR=false,ML=[],GM=false,unsubM,unsubA;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const seen=id=>{if(!db||lsGet("v"+id))return;lsSet("v"+id,"1");updateDoc(doc(db,"posts",id),{views:increment(1)}).catch(()=>{})};
 const setG=()=>{GM=true;try{sessionStorage.setItem("g"+U.uid,"1")}catch(e){}};
