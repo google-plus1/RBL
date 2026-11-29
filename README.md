@@ -1,0 +1,54 @@
+# Ragdoll Baller League
+
+A static website (one `index.html`) using Firebase Firestore and Authentication.
+Everything you add in the admin page is saved to Firebase, so every visitor sees it.
+
+## Files
+
+- `index.html` – the whole website
+- `firestore.rules` – Firestore security rules (copy into the Firebase console)
+- `netlify.toml` – tells Netlify to publish the repo root
+- `README.md` – this file
+
+## Setup
+
+1. **Firebase console** → project `rbls-d81b5`
+   - Authentication → Sign-in method → enable **Email/Password**
+   - Authentication → Users → **Add user** (this is your admin login)
+   - Authentication → Settings → Authorized domains → add your Netlify domain
+   - Firestore Database → **Create database**
+   - Firestore → Rules → paste `firestore.rules`, replace `YOUR_ADMIN_EMAIL@example.com` with your admin email, **Publish**
+2. **GitHub** → create a repository and upload these files.
+3. **Netlify** → Add new site → Import from Git → pick the repository. No build command is needed.
+4. Open the site, click **Log in** (top right), and sign in with your admin account.
+
+## Using the admin page
+
+- **Site:** name, season, table note, rules text
+- **Posts:** title, text, optional image
+- **Teams:** add, rename, extra points (EP), logo upload, remove
+- **Players:** add players and enter goals, assists, shots on target, shots saved
+- **Fixtures:** "Generate fixtures" makes every team play every other team, or add single matches by hand
+- **Results:** type the scores and the table updates itself
+
+## Notes
+
+- Do not open `index.html` straight from your computer. Firebase needs an https address, so use your Netlify link.
+- The Firebase config in `index.html` is meant to be public. The security rules are what protect your data, so keep your admin email in them.
+
+## Moderators
+
+- In the admin page, open **Moderator accounts**, enter an email and password, and click **Create**.
+- Give the moderator the site link, their email and password. On the first login they choose a username; every later login shows "Hey, (username)" and a Continue button.
+- Moderators can add and edit posts, and manage teams, players, fixtures, results, logos and extra points. They cannot delete posts, change site text, rules or page titles, or manage moderators. `firestore.rules` enforces this, so republish the rules after updating them.
+- Before creating the first moderator, make at least one change as admin (for example add a team) so the league document exists.
+- Removing a moderator in the admin page ends their access. You can also delete their account under Authentication > Users.
+
+## Moderators without email, partners, likes and views
+
+- Moderators log in with a **username and password** (no real email). The site turns the username into a hidden address ending in `@rbl.local`. Admins still log in with their email.
+- Moderators can publish a new post only once every 5 minutes. The Firebase rules enforce this, not just the page.
+- Likes and views need no login. Each browser counts once per post, but this is not tamper-proof, since anyone can send requests to your public Firebase project. The rules only allow +1 view or +1/-1 like per request.
+- Partners are managed by the admin under **Partners** in the admin page and shown on the Partners page.
+- Put your icon in the repository root as `favicon.ico`. If it has another file name, change the `<link rel="icon">` line in `index.html`.
+- Republish `firestore.rules` after every update.

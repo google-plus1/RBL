@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Replace with your admin email (the account you created first).
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email == 'YOUR_ADMIN_EMAIL@example.com';
+    }
+    // A moderator is anyone with a document in the "mods" collection.
+    function isMod() {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/mods/$(request.auth.uid));
+    }
+    // Moderators may publish a new post only once every 5 minutes.
+    function canPost() {
+      let m = get(/databases/$(database)/documents/mods/$(request.auth.uid)).data;
+      return (!('lastPost' in m) || request.time > m.lastPost + duration.value(5, 'm'))
+          && getAfter(/databases/$(database)/documents/mods/$(request.auth.uid)).data.lastPost == request.time;
+    }
+    function only(f) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([f]);
+    }
+    function step(f, d) {
+      return request.resource.data.get(f, 0) == resource.data.get(f, 0) + d;
+    }
+
+    match /posts/{id} {
+      allow read: if true;
+      allow create: if isAdmin() || (isMod() && canPost());
+      // Anyone (no login) may add one view or one like, or take back one like.
+      allow update: if isAdmin() || isMod()
+        || (only('views') && step('views', 1))
+        || (only('likes') && (step('likes', 1) || (step('likes', -1) && request.resource.data.likes >= 0)));
+      allow delete: if isAdmin();
+    }
+
+    match /league/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      // Moderators may only change teams, fixtures/results, players, logos and extra points.
+      allow update: if isMod()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['teams', 'matches', 'players', 'logos', 'ep']);
+    }
+
+    match /mods/{uid} {
+      allow read: if request.auth != null && (isAdmin() || request.auth.uid == uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (request.auth != null && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastPost'])
+            && (request.resource.data.get('lastPost', null) == resource.data.get('lastPost', null)
+                || request.resource.data.get('lastPost', null) == request.time));
+    }
+  }
+}
