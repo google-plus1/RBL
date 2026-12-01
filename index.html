@@ -135,12 +135,12 @@ const fail=e=>bar((HINT[e&&e.code]||"")+" ["+((e&&(e.code||e.message))||e)+"]");
 addEventListener("error",e=>bar("Error: "+e.message));
 addEventListener("unhandledrejection",e=>fail(e.reason));
 const B="https://www.gstatic.com/firebasejs/10.14.1/";
-let SA,mkUser,auth,db,LD,doc,increment,writeBatch,serverTimestamp,updateDoc,setDoc,collection,addDoc,deleteDoc,onSnapshot,query,orderBy,onAuthStateChanged,signInWithEmailAndPassword,signOut;
+let SA,mkUser,auth,db,LD,getDoc,doc,increment,writeBatch,serverTimestamp,updateDoc,setDoc,collection,addDoc,deleteDoc,onSnapshot,query,orderBy,onAuthStateChanged,signInWithEmailAndPassword,signOut;
 try{
 const ld=(b,s)=>Promise.all(["app","auth","firestore"].map(n=>import(b+s[0]+n+s[1])));
 let m;try{m=await ld(B+"firebase-",["",".js"])}catch(e){m=await ld("https://cdn.jsdelivr.net/npm/firebase@10.14.1/",["","/+esm"])}
 const[a,au,fs]=m;
-({doc,increment,writeBatch,serverTimestamp,updateDoc,setDoc,collection,addDoc,deleteDoc,onSnapshot,query,orderBy}=fs);
+({getDoc,doc,increment,writeBatch,serverTimestamp,updateDoc,setDoc,collection,addDoc,deleteDoc,onSnapshot,query,orderBy}=fs);
 ({onAuthStateChanged,signInWithEmailAndPassword,signOut}=au);
 const app=a.initializeApp({apiKey:"AIzaSyApMiia5qz1TnFLcbeWTlIsemRwMLj8oJ4",authDomain:"rbls-d81b5.firebaseapp.com",databaseURL:"https://rbls-d81b5-default-rtdb.europe-west1.firebasedatabase.app",projectId:"rbls-d81b5",storageBucket:"rbls-d81b5.firebasestorage.app",messagingSenderId:"965959812283",appId:"1:965959812283:web:3bb5a8d3fa05d7d118d59e",measurementId:"G-WFTMEB7RHV"});
 auth=au.getAuth(app);db=fs.getFirestore(app);LD=doc(db,"league","main");
@@ -164,9 +164,11 @@ else if(/^https:\/\/\S+\.m3u8/.test(u)){const v=document.createElement("video");
  if(v.canPlayType("application/vnd.apple.mpegurl"))v.src=u;else loadHls().then(H=>{if(H.isSupported()){const h=new H();h.loadSource(u);h.attachMedia(v)}else c.textContent="This browser cannot play the stream."}).catch(()=>{c.textContent="The player failed to load."})}
 else c.textContent="Unsupported stream link.";
 PLm=u}
-async function announce(title){const t=await auth.currentUser.getIdToken();
-const r=await fetch("/.netlify/functions/announce",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({title,link:location.origin+"/#live",ping:!!LVd.ping})});
-msg=r.ok?"Announced on Discord.":"Discord announcement failed ("+r.status+"). Check the Netlify setup in the README."}
+async function announce(title){const w=await getDoc(doc(db,"secrets","discord")),url=w.exists()?w.data().url:"";
+if(!url){msg="Add your Discord webhook link first (Live stream section).";return}
+const body={content:LVd.ping?"@everyone":undefined,allowed_mentions:{parse:LVd.ping?["everyone"]:[]},embeds:[{title:"🔴 We're live: "+title,description:"Watch now on our website.",url:location.origin+"/#live",color:0xf4ff1c}]};
+const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+msg=r.ok?"Announced on Discord.":"Discord refused the message ("+r.status+"). Check the webhook link."}
 const setG=()=>{GM=true;try{sessionStorage.setItem("g"+U.uid,"1")}catch(e){}};
 const gOK=()=>{try{return GM||sessionStorage.getItem("g"+U.uid)=="1"}catch(e){return GM}};
 const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -226,6 +228,7 @@ ${A?`<h3 class="h">Site</h3><div class="r"><input data-s="name" value="${E(L.nam
 <div class="r"><input data-lv="url" placeholder="YouTube / Twitch link, or https://.../stream.m3u8" value="${E(LVd.url??LV.url??"")}"></div>
 <div class="r"><label><input type="checkbox" data-lv="ann" ${LVd.ann?"checked":""}> Announce on Discord</label><label><input type="checkbox" data-lv="ping" ${LVd.ping?"checked":""}> Ping @everyone</label></div>
 <div class="r"><button class="btn" data-a="golive">Go live</button><button class="pill" data-a="endlive">End stream</button><button class="pill" data-a="annc">Announce again</button></div>
+<div class="r"><input data-lv="wh" type="password" autocomplete="off" placeholder="Discord webhook link (saved privately, only you can read it)" value="${E(LVd.wh||"")}"><button class="pill" data-a="savewh">Save webhook</button></div>
 <h3 class="h">Partners</h3><div class="r"><input id="pnm" placeholder="Partner name"><input id="plg" placeholder="Logo link (https://...)"><input id="pwb" placeholder="Website (https://...)"><button class="btn" data-a="addpartner">Add</button></div>${L.partners.map((p,i)=>`<div class="r"><input data-pa="${i}" data-k="n" value="${E(p.n)}"><input data-pa="${i}" data-k="u" placeholder="Logo link" value="${E(p.u)}"><input data-pa="${i}" data-k="w" placeholder="Website" value="${E(p.w)}"><button class="pill" data-a="rmpartner" data-i="${i}">✕</button></div>`).join("")}
 <h3 class="h">Moderator accounts</h3><div class="r"><input id="me" placeholder="Username (no email needed)" autocapitalize="none"><input id="mp" type="password" placeholder="Password (6+ characters)" autocomplete="new-password"><button class="btn" data-a="addmod">Create</button></div>${ML.map(m=>`<div class="r"><span style="flex:1">${E(m.name||(m.email||"").replace("@rbl.local","")||"(no username yet)")}</span><button class="pill" data-a="rmmod" data-id="${m.id}">Remove</button></div>`).join("")}<p class="mut">Moderators can add posts and manage teams, players, fixtures and results.</p>`:""}
 <h3 class="h">New post</h3>${left?`<p class="msg">You can post again in about ${Math.ceil(left/60000)} min.</p>`:""}<div class="r"><input id="pt" data-dr="t" placeholder="Title" value="${E(D.t)}"></div><div class="r"><textarea id="pb" data-dr="b" rows="5" placeholder="Text">${E(D.b)}</textarea></div><div class="r"><input id="pf" data-pf="1" type="file" accept="image/*"><span id="pfn" class="mut">${D.f?E(D.f.name):""}</span></div><div class="r"><input data-dr="u" placeholder="...or paste an image link (https://...)" value="${E(D.u)}"></div><button class="btn" data-a="post">Publish post</button>
@@ -272,6 +275,7 @@ else if(d.a=="golive"){const url=(LVd.url??LV.url??"").trim(),title=(LVd.title??
 await setDoc(doc(db,"live","main"),{on:true,title,url,since:Date.now()});msg="You are live on the site.";if(LVd.ann)await announce(title)}
 else if(d.a=="endlive"){await setDoc(doc(db,"live","main"),{on:false},{merge:true});msg="Stream ended."}
 else if(d.a=="annc")await announce(LV.title||"Live now");
+else if(d.a=="savewh"){const u=(LVd.wh||"").trim();if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(u)){msg="That is not a Discord webhook link.";go();return}await setDoc(doc(db,"secrets","discord"),{url:u});LVd.wh="";msg="Webhook saved."}
 else if(d.a=="like"){const k="l"+d.id,p=P.find(x=>x.id==d.id);if(lsGet(k)){if(p&&(p.likes||0)>0)await updateDoc(doc(db,"posts",d.id),{likes:increment(-1)});lsSet(k,null)}else{await updateDoc(doc(db,"posts",d.id),{likes:increment(1)});lsSet(k,"1")}}
 else if(d.a=="addpartner"){const n=$("#pnm").value.trim(),u=$("#plg").value.trim(),w=$("#pwb").value.trim();if(!n){msg="Enter a partner name.";go();return}if((u&&!/^https:\/\//.test(u))||(w&&!/^https:\/\//.test(w))){msg="Links must start with https://";go();return}L.partners=[...L.partners,{n,u,w}];await saveL()}
 else if(d.a=="rmpartner"){L.partners.splice(d.i,1);await saveL()}

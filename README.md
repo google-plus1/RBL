@@ -53,9 +53,9 @@ Everything you add in the admin page is saved to Firebase, so every visitor sees
 - Put your icon in the repository root as `favicon.ico`. If it has another file name, change the `<link rel="icon">` line in `index.html`.
 - Republish `firestore.rules` after every update.
 
-## Live page and Discord announcements
+## Live page
 
-The site has a **Live** page. In the admin page, open **Live stream**, paste your stream link, and click **Go live**. The Live page shows the player, the home page shows a red "Live now" bar, and (if ticked) a message is posted in your Discord channel. **End stream** turns it off.
+The site has a **Live** page. In the admin page, open **Live stream**, paste your stream link and a title, and click **Go live**. The Live page shows the player, the home page shows a red "Live now" bar, and the Live menu link gets a blinking red dot. **End stream** turns it all off.
 
 **Supported stream links**
 - A YouTube live link (`youtube.com/watch?v=...`, `youtube.com/live/...` or `youtu.be/...`)
@@ -64,13 +64,11 @@ The site has a **Live** page. In the admin page, open **Live stream**, paste you
 
 Netlify cannot receive an OBS stream itself. In OBS, stream to YouTube or Twitch (free), or to your own streaming server, and paste the matching viewer link into the admin page.
 
-**Discord announcement setup (one time)**
+**Discord announcements**
 1. In Discord: channel settings > Integrations > Webhooks > New Webhook > copy the webhook URL.
-2. In Netlify: Site configuration > Environment variables, and add:
-   - `DISCORD_WEBHOOK_URL` = the webhook URL (keep it secret)
-   - `ADMIN_EMAIL` = your admin email (the same one in `firestore.rules`)
-   - `FIREBASE_API_KEY` = the `apiKey` value from the Firebase config in `index.html`
-3. Redeploy the site. The folder `netlify/functions/` must be in your repository.
-4. Republish `firestore.rules` (it now includes the `live` collection).
+2. In the admin page, paste it into the webhook box under **Live stream** and click **Save webhook**. You only do this once.
+3. Keep **Announce on Discord** ticked and click **Go live**. A "We're live" message with a link to your site is posted. **Announce again** reposts it. **Ping @everyone** is off by default.
 
-Only the admin account can announce. Moderators cannot.
+The webhook link is stored in Firestore under `secrets`, which only the admin account can read, so visitors and moderators cannot see it. No Netlify function is needed, so drag and drop on Netlify works.
+
+Republish `firestore.rules` so the `live` and `secrets` collections are allowed.

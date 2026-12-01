@@ -49,6 +49,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Private settings such as the Discord webhook link: admin only, even for reading.
+    match /secrets/{id} {
+      allow read, write: if isAdmin();
+    }
+
     match /mods/{uid} {
       allow read: if request.auth != null && (isAdmin() || request.auth.uid == uid);
       allow create, delete: if isAdmin();
