@@ -44,6 +44,11 @@ service cloud.firestore {
              .hasOnly(['teams', 'matches', 'players', 'logos', 'ep']);
     }
 
+    match /live/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /mods/{uid} {
       allow read: if request.auth != null && (isAdmin() || request.auth.uid == uid);
       allow create, delete: if isAdmin();
