@@ -3,301 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ragdoll Baller League</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="shortcut icon" href="favicon.ico">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;1,900&display=swap">
+<title>RBL Live</title>
 <style>
-:root{--bg:#111;--pan:#2b2b2d;--fg:#fff;--mut:#8d8d92;--y:#f4ff1c;--line:#2e2e30;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:500 14px/1.45 Archivo,Arial,sans-serif}
-a{color:inherit;text-decoration:none}
-.h{font-weight:900;font-style:italic;text-transform:uppercase}
-:focus-visible{outline:2px solid var(--y);outline-offset:2px}
-.top{height:6px;background:linear-gradient(90deg,var(--y),#fff,var(--y));background-size:200% 100%;animation:slide 6s linear infinite}
-header{background:#0c0c0c;border-bottom:1px solid #3a3d10}
-.w{max-width:1060px;margin:0 auto;padding:0 18px}
-header .w{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
-.logo{font-size:22px;letter-spacing:-.02em;margin-right:6px}
-nav{display:flex;gap:18px;flex:1;font-weight:700;font-size:12px;text-transform:uppercase}
-nav a{color:var(--mut);transition:color .2s}nav a:hover{color:var(--fg)}
-.pill,.btn{font:inherit;font-weight:900;font-style:italic;text-transform:uppercase;font-size:11px;border-radius:20px;padding:8px 14px;border:1px solid #333;background:none;color:var(--mut);cursor:pointer;display:inline-block;transition:transform .2s,background .2s}
-.pill:hover{transform:translateY(-2px);color:var(--fg)}
-.pill.on,.btn{background:var(--y);color:#000;border-color:var(--y)}
-.btn{border-radius:6px;padding:10px 14px}.btn:hover{transform:scale(1.03)}
-.back{margin:18px 0 6px}
-.pg{animation:up .45s both;padding-bottom:50px}
-.in{animation:up .5s both;animation-delay:calc(var(--i,0)*70ms)}
-@keyframes up{from{opacity:0;transform:translateY(14px)}}
-@keyframes slide{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;padding-top:16px}
-.hero,.card{position:relative;display:block;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#2a3318,#0e0e0e)}
-.hero{aspect-ratio:16/9}.card{aspect-ratio:4/3}
-.hero img,.card img,.pimg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.hero:hover img,.card:hover img{transform:scale(1.05)}
-.cap{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(transparent,#000c);font-size:clamp(14px,2.4vw,26px);line-height:1.05}
-.card .cap{font-size:12px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-.pan{background:var(--pan);border-radius:6px;padding:14px;margin-bottom:10px}
-.pan h3{color:var(--y);margin:0 0 10px;font-size:13px}
-.up{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-weight:900;font-size:12px;text-transform:uppercase}
-.up b:last-child{text-align:right}.up small{color:var(--mut);font-weight:500}
-.cr{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font:900 9px Archivo;font-style:normal;color:#000;vertical-align:middle;margin-right:8px}
-h2.t{margin:12px 0 14px;font-size:clamp(28px,5vw,42px);letter-spacing:-.02em}
-table{width:100%;border-collapse:collapse}
-th{color:var(--mut);font-size:11px;padding:10px 6px}
-td{text-align:center;padding:10px 6px;border-top:1px solid var(--line);font-family:Georgia,serif;font-weight:700}
-td:nth-child(2),th:nth-child(2){text-align:left}
-tbody tr{animation:up .4s both;animation-delay:calc(var(--i)*50ms)}
-.scroll{overflow-x:auto}
-.fx{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--pan);border-radius:4px;padding:14px;margin-bottom:8px;font-weight:900;text-transform:uppercase}
-.fx span:first-child{text-align:right}.fx .s{color:var(--y);font-size:16px}
-.mut{color:var(--mut)}
-.art{max-width:720px}.art .pimg{height:auto;border-radius:6px;margin:12px 0}.art p{white-space:pre-wrap;line-height:1.6}
-input,textarea,select{font:inherit;color:var(--fg);background:#3a3a3d;border:0;border-radius:6px;padding:9px;width:100%}
-.r{display:flex;gap:8px;margin-bottom:8px;align-items:center}.r input[type=number]{width:60px}
-.adm h3{color:var(--y);margin:26px 0 10px}
-.msg{color:var(--y);min-height:20px}
-footer{padding:40px 0 30px;color:var(--mut);font-size:12px;text-align:center}
-#intro{position:fixed;inset:0;z-index:20;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s,visibility .6s}
-#intro.out{opacity:0;visibility:hidden}
-.bw{animation:drop 1.5s cubic-bezier(.4,0,.6,1) both}
-.ball{width:96px;height:96px;display:block;animation:spin 1.5s ease-out both;filter:drop-shadow(0 12px 18px #f4ff1c33)}
-.it{font-size:clamp(26px,7vw,60px);letter-spacing:-.02em;text-align:center;opacity:0;animation:up .8s 1.5s both}
-.it b{color:var(--y)}
-#skip{position:absolute;right:18px;bottom:18px}
-@keyframes drop{0%{transform:translateY(-60vh)}38%{transform:translateY(0)}52%{transform:translateY(-120px)}66%{transform:translateY(0)}78%{transform:translateY(-45px)}90%{transform:translateY(0)}95%{transform:translateY(-12px)}100%{transform:translateY(0)}}
-@keyframes spin{to{transform:rotate(720deg)}}
-nav a{position:relative}nav a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--y);transition:width .3s}nav a:hover::after{width:100%}
-.btn{position:relative;overflow:hidden;animation:glow 2.4s ease-in-out infinite}
-.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,#fff8,transparent);transform:skewX(-20deg);transition:left .5s}
-.btn:hover::after{left:130%}
-@keyframes glow{50%{box-shadow:0 0 16px #f4ff1c66}}
-.hero,.card,.pan{transition:transform .3s,box-shadow .3s}
-.hero:hover,.card:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 16px 34px #f4ff1c26}
-tbody tr,.fx,.up{transition:background .2s,transform .2s}
-tbody tr:hover{background:#ffffff0d}.fx:hover{transform:translateX(6px);background:#343437}.up:hover{transform:translateX(4px)}
-h2.t{background:linear-gradient(90deg,#fff 40%,var(--y) 50%,#fff 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
-@keyframes shine{to{background-position:-250% 0}}
-.bgb{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
-.bgb i{position:absolute;bottom:-60px;font-style:normal;opacity:.07;font-size:40px;animation:float 18s linear infinite}
-@keyframes float{to{transform:translateY(-120vh) rotate(540deg)}}
-.glow{position:fixed;left:-150px;top:-150px;width:300px;height:300px;border-radius:50%;background:radial-gradient(#f4ff1c22,transparent 65%);pointer-events:none;z-index:-1}
-@media(hover:none){.glow{display:none}}
-.gate{max-width:420px;padding-top:40px}
-.plr{aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;margin-top:12px}
-.plr:empty{display:none}.plr iframe,.plr video{width:100%;height:100%;border:0;display:block}
-.livebar{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#b00020,#e0143c);border-radius:6px;padding:10px 14px;margin-top:16px;font-weight:900;text-transform:uppercase;font-style:italic;transition:transform .2s}
-.livebar:hover{transform:translateY(-2px)}.livebar b{margin-left:auto;background:#fff;color:#b00020;border-radius:20px;padding:4px 12px;font-size:12px}
-.dot{width:10px;height:10px;border-radius:50%;background:#fff;animation:lb 1s infinite;display:inline-block}
-#nl.on{color:#fff}#nl.on:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff2d2d;margin-right:6px;animation:lb 1s infinite}
-@keyframes lb{50%{opacity:.25}}
-.pgrid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.ptn{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;min-height:140px}
-.ptn img{max-width:100%;max-height:70px;object-fit:contain}
-.cap small{display:block;font-size:11px;font-style:normal;font-weight:500;margin-top:4px;text-transform:none;color:#ccc}
-.act{display:flex;gap:14px;align-items:center;margin:14px 0}
-.like{font:inherit;font-weight:900;border:1px solid #444;background:none;color:var(--fg);border-radius:20px;padding:8px 18px;cursor:pointer;transition:transform .15s,background .2s}
-.like:hover{transform:scale(1.08)}.like:active{transform:scale(.92)}
-.like.on{background:#ff3b5c;border-color:#ff3b5c}
-.off{position:absolute;left:-9999px;top:0;width:100%;max-width:1060px;visibility:hidden;pointer-events:none}
-#apply iframe{max-width:100%}
-.cr img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.up2{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-weight:700}.up2 b{color:var(--y)}
-table.l td:nth-child(2),table.l th:nth-child(2){text-align:center}table.l td:first-child,table.l th:first-child{text-align:left}
-@media(max-width:760px){.pgrid{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}nav{display:none}}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b0b0c;color:#fff;font:500 15px/1.4 "Archivo",Arial,sans-serif}
+  #app{height:100%;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#111;border-bottom:3px solid #f4ff1c}
+  header b{font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+  #title{color:#bbb;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #badge{background:#e0143c;border-radius:20px;padding:3px 12px;font-weight:900;font-size:12px;display:none}
+  #badge i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;animation:b 1s infinite}
+  @keyframes b{50%{opacity:.25}}
+  main{flex:1;position:relative;background:#000;min-height:0}
+  video{width:100%;height:100%;object-fit:contain;background:#000;display:none}
+  .live video{display:block}.live #badge{display:inline-block}.live #off{display:none}
+  #off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#aaa}
+  #un{position:absolute;right:14px;bottom:14px;display:none;background:#f4ff1c;color:#000;border:0;border-radius:20px;padding:10px 16px;font:inherit;font-weight:900;cursor:pointer}
+  .live.muted #un{display:block}
 </style>
 </head>
 <body>
-<div id="intro"><div class="bw"><svg class="ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#000" stroke-width="3"/><polygon points="50,30 69,44 62,66 38,66 31,44" fill="#000"/><path d="M50 30V4M69 44l24-8M62 66l14 20M38 66L24 86M31 44L7 36" stroke="#000" stroke-width="3" fill="none"/></svg></div><div class="it h">Ragdoll <b>Baller</b> League</div><button class="pill" id="skip">Skip</button></div>
-<div class="bgb" aria-hidden="true"><i style="left:6%;animation-delay:-2s">⚽</i><i style="left:24%;animation-delay:-9s;font-size:28px">⚽</i><i style="left:46%;animation-delay:-5s">⚽</i><i style="left:68%;animation-delay:-13s;font-size:56px">⚽</i><i style="left:88%;animation-delay:-7s;font-size:32px">⚽</i></div><div class="glow" id="gl"></div>
-<div class="top"></div>
-<header><div class="w"><a class="logo h" id="logo" href="#">Ragdoll Baller League</a>
-<nav><a href="#">Home</a><a href="#live" id="nl">Live</a><a href="#table">Table</a><a href="#fixtures">Fixtures</a><a href="#players">Players</a><a href="#teamstats">Teams</a><a href="#rules">Rules</a><a href="#partners">Partners</a><a href="#apply">Apply</a></nav>
-<a class="pill on" id="lg" href="#admin">Log in</a></div></header>
-<main class="w" id="app"></main>
-<div class="w pg off" id="apply">
-<a class="pill back" href="#">← Back to home</a>
-<h2 class="t h" id="apt">Become a moderator</h2><p class="mut" id="api"></p>
-<div style="overflow-x:auto"><script type="text/javascript" src="https://surveymars.com/js/qembed.js?activity=iJs9C21Jx&source=iframe&width=912"></script></div>
+<div id="app">
+  <header><b>Ragdoll Baller League</b><span id="title"></span><span id="badge"><i></i>LIVE</span></header>
+  <main id="stage">
+    <video id="v" autoplay muted playsinline controls></video>
+    <div id="off"><div id="msg">Connecting...</div></div>
+    <button id="un">Tap to unmute</button>
+  </main>
 </div>
-<footer>© <span id="ft">Ragdoll Baller League</span></footer>
-<script type="module">
-const iv=document.getElementById("intro"),hideIntro=()=>{iv.classList.add("out");setTimeout(()=>iv.remove(),700)};
-document.getElementById("skip").onclick=hideIntro;
-const gl=document.getElementById("gl");document.addEventListener("pointermove",e=>{gl.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
-try{if(sessionStorage.getItem("seen")||matchMedia("(prefers-reduced-motion:reduce)").matches)iv.remove();else{sessionStorage.setItem("seen","1");setTimeout(hideIntro,3600)}}catch(e){setTimeout(hideIntro,3600)}
-const bar=t=>{let b=document.getElementById("err");if(!b){b=document.createElement("div");b.id="err";b.style.cssText="position:fixed;left:0;right:0;bottom:0;background:#b00020;color:#fff;padding:10px 16px;z-index:9;font:13px Arial";document.body.appendChild(b)}b.textContent=t};
-const HINT={"permission-denied":"Firestore rules block this. Publish firestore.rules in the Firebase console.","not-found":"Create the Firestore database in the Firebase console.","unavailable":"Cannot reach Firebase. Check your connection.","auth/invalid-credential":"Wrong email or password, or this user is not in Firebase Authentication.","auth/operation-not-allowed":"Enable Email/Password under Authentication > Sign-in method.","auth/unauthorized-domain":"Add this domain under Authentication > Settings > Authorized domains."};
-const fail=e=>bar((HINT[e&&e.code]||"")+" ["+((e&&(e.code||e.message))||e)+"]");
-addEventListener("error",e=>bar("Error: "+e.message));
-addEventListener("unhandledrejection",e=>fail(e.reason));
-const B="https://www.gstatic.com/firebasejs/10.14.1/";
-let SA,mkUser,auth,db,LD,getDoc,doc,increment,writeBatch,serverTimestamp,updateDoc,setDoc,collection,addDoc,deleteDoc,onSnapshot,query,orderBy,onAuthStateChanged,signInWithEmailAndPassword,signOut;
-try{
-const ld=(b,s)=>Promise.all(["app","auth","firestore"].map(n=>import(b+s[0]+n+s[1])));
-let m;try{m=await ld(B+"firebase-",["",".js"])}catch(e){m=await ld("https://cdn.jsdelivr.net/npm/firebase@10.14.1/",["","/+esm"])}
-const[a,au,fs]=m;
-({getDoc,doc,increment,writeBatch,serverTimestamp,updateDoc,setDoc,collection,addDoc,deleteDoc,onSnapshot,query,orderBy}=fs);
-({onAuthStateChanged,signInWithEmailAndPassword,signOut}=au);
-const app=a.initializeApp({apiKey:"AIzaSyApMiia5qz1TnFLcbeWTlIsemRwMLj8oJ4",authDomain:"rbls-d81b5.firebaseapp.com",databaseURL:"https://rbls-d81b5-default-rtdb.europe-west1.firebasedatabase.app",projectId:"rbls-d81b5",storageBucket:"rbls-d81b5.firebasestorage.app",messagingSenderId:"965959812283",appId:"1:965959812283:web:3bb5a8d3fa05d7d118d59e",measurementId:"G-WFTMEB7RHV"});
-auth=au.getAuth(app);db=fs.getFirestore(app);LD=doc(db,"league","main");
-SA=au.getAuth(a.initializeApp(app.options,"sec"));mkUser=au.createUserWithEmailAndPassword;
-import(B+"firebase-analytics.js").then(m=>m.getAnalytics(app)).catch(()=>{});
-}catch(e){fail(e)}
-let L={name:"Ragdoll Baller League",season:"Season 1",teams:[],matches:[],logos:{},pg:{},partners:[],ep:{},players:[],rules:"",note:"EP = 1 extra point is awarded to the winning team of the Pressure Point challenge every matchday"},P=[],U=null,msg="";
-const $=s=>document.querySelector(s);
-let R=location.hash.slice(1);
-let D={t:"",b:"",f:null,u:""};const PT={};
-let M=null,MR=false,ML=[],GM=false,unsubM,unsubA;
-let LV={on:false,title:"",url:"",since:0},LVd={ann:true,ping:false},PLm="";
-const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-const seen=id=>{if(!db||lsGet("v"+id))return;lsSet("v"+id,"1");updateDoc(doc(db,"posts",id),{views:increment(1)}).catch(()=>{})};
-const loadHls=()=>window.Hls?Promise.resolve(window.Hls):new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";e.onload=()=>ok(window.Hls);e.onerror=no;document.head.appendChild(e)});
-function mount(){const c=document.getElementById("plr");if(!c)return;PLm="";c.innerHTML="";if(!LV.on||!LV.url)return;
-const u=LV.url.trim(),yt=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/),tw=u.match(/twitch\.tv\/(\w+)/);
-if(yt)c.innerHTML=`<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-else if(tw)c.innerHTML=`<iframe src="https://player.twitch.tv/?channel=${tw[1]}&parent=${location.hostname}&autoplay=true" allowfullscreen></iframe>`;
-else if(/^https:\/\/\S+\.m3u8/.test(u)){const v=document.createElement("video");v.controls=true;v.autoplay=true;v.muted=true;v.playsInline=true;c.appendChild(v);
- if(v.canPlayType("application/vnd.apple.mpegurl"))v.src=u;else loadHls().then(H=>{if(H.isSupported()){const h=new H();h.loadSource(u);h.attachMedia(v)}else c.textContent="This browser cannot play the stream."}).catch(()=>{c.textContent="The player failed to load."})}
-else c.textContent="Unsupported stream link.";
-PLm=u}
-async function announce(title){const w=await getDoc(doc(db,"secrets","discord")),url=w.exists()?w.data().url:"";
-if(!url){msg="Add your Discord webhook link first (Live stream section).";return}
-const body={content:LVd.ping?"@everyone":undefined,allowed_mentions:{parse:LVd.ping?["everyone"]:[]},embeds:[{title:"🔴 We're live: "+title,description:"Watch now on our website.",url:location.origin+"/#live",color:0xf4ff1c}]};
-const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-msg=r.ok?"Announced on Discord.":"Discord refused the message ("+r.status+"). Check the webhook link."}
-const setG=()=>{GM=true;try{sessionStorage.setItem("g"+U.uid,"1")}catch(e){}};
-const gOK=()=>{try{return GM||sessionStorage.getItem("g"+U.uid)=="1"}catch(e){return GM}};
-const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const cr=n=>{const g=(L.logos||{})[n];if(/^(data:image\/|https:\/\/)/.test(g||""))return`<i class="cr"><img src="${g}" alt=""></i>`;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`<i class="cr" style="background:hsl(${h} 70% 55%)">${E(n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase())}</i>`};
-const im=p=>/^(data:image\/|https:\/\/)/.test(p.img||"")?`<img src="${p.img}" alt="">`:"";
-const back='<a class="pill back" href="#">← Back to home</a>';
-const RULES=`⚽ RBL – OFFICIAL MATCH SETTINGS
-MATCH RULES & SETTINGS
-
-• Match Length: 10 Minutes
-• Half-Time: ON
-• Team Size: 8-A-Side
-• Field Size: Bigger (+25%)
-• Draw at Full Time: Draw Stands
-• Fouls: Free Kicks & Cards
-• Tackle Mechanics: ON
-• Red Card Length: 2 Minutes
-• Offside: ON
-• VAR Reviews: ON
-• Keeper Shot Flash: ON
-
-All matches must follow these official RBL settings.`;
-const T=(k,d)=>((L.pg||{})[k])||d;
-const H=(k,d)=>`<h2 class="t h">${E(T(k,d))}</h2>${T(k+"_i","")?`<p class="mut">${E(T(k+"_i",""))}</p>`:""}`;
-const saveL=()=>(M?updateDoc(LD,{teams:L.teams,matches:L.matches,players:L.players,logos:L.logos,ep:L.ep}):setDoc(LD,L)).catch(e=>{msg="Not saved: "+e.code;fail(e);go()});
-function table(){const t={};L.teams.forEach(n=>t[n]={n,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,ep:+(L.ep||{})[n]||0});
-L.matches.forEach(m=>{const a=t[m.h],b=t[m.a];if(m.hs==null||m.as==null||!a||!b)return;a.p++;b.p++;a.gf+=m.hs;a.ga+=m.as;b.gf+=m.as;b.ga+=m.hs;
-if(m.hs>m.as){a.w++;a.pts+=3;b.l++}else if(m.hs<m.as){b.w++;b.pts+=3;a.l++}else{a.d++;b.d++;a.pts++;b.pts++}});
-return Object.values(t).sort((x,y)=>(y.pts+y.ep)-(x.pts+x.ep)||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||x.n.localeCompare(y.n))}
-function gen(teams){const t=[...teams];if(t.length%2)t.push(null);const n=t.length,o=[];
-for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=t[i],b=t[n-1-i];if(a&&b)o.push({md:r+1,h:r%2?b:a,a:r%2?a:b,hs:null,as:null})}t.splice(1,0,t.pop())}return o}
-const card=(p,i,c)=>`<a class="${c} in" style="--i:${i}" href="#post/${p.id}">${im(p)}<div class="cap h">${E(p.title)}<small>♥ ${p.likes||0} · 👁 ${p.views||0}</small></div></a>`;
-const V={
-home(){const p=P[0];return`${LV.on?`<a class="livebar in" href="#live"><i class="dot"></i>Live now: ${E(LV.title)}<b>Watch</b></a>`:""}<div class="grid"><div>${p?card(p,0,"hero"):'<div class="pan in">No news yet.</div>'}<div class="cards">${P.slice(1).map((x,i)=>card(x,i+1,"card")).join("")}</div></div>
-<aside><div class="pan in"><h3 class="h">Next up</h3>${L.matches.filter(m=>m.hs==null).slice(0,6).map(m=>`<div class="up"><b>${cr(m.h)}${E(m.h)}</b><small>MD ${m.md}</small><b>${E(m.a)}${cr(m.a).replace('margin-right:8px','')}</b></div>`).join("")||'<span class="mut">No fixtures yet.</span>'}</div>
-<div class="pan in" style="--i:2"><h3 class="h">${E(T("cta","Want to help out?"))}</h3><p class="mut">${E(T("cta_i","We are looking for moderators."))}</p><a class="btn" href="#apply">${E(T("cta_b","Apply now"))}</a></div></aside></div>`},
-table(){const t=table();return`${back}${H("table","League table")}<div class="pan scroll"><table><thead><tr><th>#</th><th>CLUB</th><th>PLD</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>EP</th><th>PTS</th></tr></thead><tbody>${t.map((r,i)=>`<tr style="--i:${i}"><td>${i+1}</td><td>${cr(r.n)}${E(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf-r.ga}</td><td>${r.ep}</td><td>${r.pts+r.ep}</td></tr>`).join("")}</tbody></table>${t.length?"":'<p class="mut">No teams yet.</p>'}${L.note?`<p class="mut" style="font-size:11px;text-align:center">${E(L.note)}</p>`:""}</div>`},
-fixtures(){const mds=[...new Set(L.matches.map(m=>m.md))];return`${back}${H("fixtures","Fixtures & results")}${mds.map(d=>`<h3 class="h mut">Matchday ${d}</h3>${L.matches.filter(m=>m.md==d).map((m,i)=>`<div class="fx in" style="--i:${i}"><span>${E(m.h)} ${cr(m.h).replace("margin-right:8px","")}</span><span class="s">${m.hs==null?"vs":m.hs+" – "+m.as}</span><span>${cr(m.a)}${E(m.a)}</span></div>`).join("")}`).join("")||'<p class="mut">No fixtures yet.</p>'}`},
-players(){const S=[["Goals","g"],["Assists","a"],["Shots on target","sot"],["Shots saved","sv"]];
-return`${back}${H("players","Player stats")}<div class="pgrid">${S.map(([t,k],i)=>{const r=[...L.players].filter(p=>p[k]>0).sort((x,y)=>y[k]-x[k]).slice(0,5);return`<div class="pan in" style="--i:${i}"><h3 class="h">${t}</h3>${r.map((p,j)=>`<div class="up2"><span>${j+1}. ${p.t?cr(p.t):""}${E(p.n)}</span><b>${p[k]}</b></div>`).join("")||'<span class="mut">No data yet.</span>'}</div>`}).join("")}</div>`},
-teamstats(){const t=table();return`${back}${H("teamstats","Team stats")}<div class="pan scroll"><table class="l"><thead><tr><th>CLUB</th><th>PLD</th><th>GF</th><th>GA</th><th>GD</th><th>GF/G</th><th>GA/G</th></tr></thead><tbody>${t.map((r,i)=>`<tr style="--i:${i}"><td>${cr(r.n)}${E(r.n)}</td><td>${r.p}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gf-r.ga}</td><td>${r.p?(r.gf/r.p).toFixed(1):"-"}</td><td>${r.p?(r.ga/r.p).toFixed(1):"-"}</td></tr>`).join("")}</tbody></table>${t.length?"":'<p class="mut">No teams yet.</p>'}</div>`},
-live(){return`${back}${H("live","Live")}${LV.on?`<p class="mut">${E(LV.title)}</p>`:'<div class="pan"><p class="mut">We are not live right now. Check back soon!</p></div>'}<div class="plr" id="plr"></div>`},
-partners(){const ok=u=>/^https:\/\//.test(u||"");return`${back}${H("partners","Our partners")}<div class="pgrid3">${L.partners.map((p,i)=>`<a class="pan in ptn" style="--i:${i}" ${ok(p.w)?`href="${E(p.w)}" target="_blank" rel="noopener noreferrer"`:""}>${ok(p.u)?`<img src="${E(p.u)}" alt="">`:""}<b class="h">${E(p.n)}</b></a>`).join("")||'<p class="mut">No partners yet.</p>'}</div>`},
-rules(){return`${back}${H("rules","Rules")}<div class="art"><p>${E(L.rules||RULES)}</p></div>`},
-post(id){const p=P.find(x=>x.id==id);return back+(p?`<article class="art"><h2 class="t h">${E(p.title)}</h2><span class="mut">${new Date(p.ts).toLocaleDateString()}</span>${im(p)}<p>${E(p.body)}</p><div class="act"><button class="like ${lsGet("l"+p.id)?"on":""}" data-a="like" data-id="${p.id}">♥ ${p.likes||0}</button><span class="mut">👁 ${p.views||0} views</span></div></article>`:'<p class="mut">Post not found.</p>')},
-admin(){if(!U)return`${back}<div style="max-width:360px"><h2 class="t h">Admin login</h2><div class="r"><input id="em" type="text" placeholder="Email or username" autocomplete="username" autocapitalize="none"></div><div class="r"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div><button class="btn" data-a="in">Log in</button><p class="msg">${E(msg)}</p></div>`;
-if(!MR)return`${back}<p class="mut">Loading...</p>`;
-if(M&&!gOK())return`<div class="gate"><h2 class="t h">${M.name?"Hey, "+E(M.name):"Welcome"}</h2>${M.name?"":'<p class="mut">Choose a username to continue.</p><div class="r"><input id="un" placeholder="Username" maxlength="24"></div>'}<button class="btn" data-a="cont">Continue</button><p class="msg">${E(msg)}</p></div>`;
-const A=!M,lp=M&&M.lastPost&&M.lastPost.toMillis?M.lastPost.toMillis():0,left=M?Math.max(0,300000-(Date.now()-lp)):0,ms=[...new Set(L.matches.map(m=>m.md))];
-return`<div class="adm">${back}<button class="pill" data-a="out">Log out</button><p class="msg">${E(msg)}</p>
-${A?`<h3 class="h">Site</h3><div class="r"><input data-s="name" value="${E(L.name)}"><input data-s="season" value="${E(L.season)}"></div>
-<div class="r"><input data-s="note" placeholder="Table note" value="${E(L.note)}"></div><div class="r"><textarea data-s="rules" rows="6" placeholder="Rules page text">${E(L.rules||RULES)}</textarea></div>
-<h3 class="h">Page titles and intro text</h3>${[["table","League table"],["fixtures","Fixtures & results"],["players","Player stats"],["teamstats","Team stats"],["rules","Rules"],["partners","Our partners"],["apply","Become a moderator"]].map(([k,t])=>`<div class="r"><input data-pg="${k}" placeholder="${t}" value="${E(T(k,""))}"><input data-pg="${k}_i" placeholder="Intro text (optional)" value="${E(T(k+"_i",""))}"></div>`).join("")}
-<div class="r"><input data-pg="cta" placeholder="Home box title" value="${E(T("cta",""))}"><input data-pg="cta_i" placeholder="Home box text" value="${E(T("cta_i",""))}"><input data-pg="cta_b" placeholder="Button text" value="${E(T("cta_b",""))}"></div>
-<h3 class="h">Live stream</h3><p class="mut">Status: ${LV.on?"🔴 LIVE":"offline"}</p>
-<div class="r"><input data-lv="title" placeholder="Stream title" value="${E(LVd.title??LV.title??"")}"></div>
-<div class="r"><input data-lv="url" placeholder="YouTube / Twitch link, or https://.../stream.m3u8" value="${E(LVd.url??LV.url??"")}"></div>
-<div class="r"><label><input type="checkbox" data-lv="ann" ${LVd.ann?"checked":""}> Announce on Discord</label><label><input type="checkbox" data-lv="ping" ${LVd.ping?"checked":""}> Ping @everyone</label></div>
-<div class="r"><button class="btn" data-a="golive">Go live</button><button class="pill" data-a="endlive">End stream</button><button class="pill" data-a="annc">Announce again</button></div>
-<div class="r"><input data-lv="wh" type="password" autocomplete="off" placeholder="Discord webhook link (saved privately, only you can read it)" value="${E(LVd.wh||"")}"><button class="pill" data-a="savewh">Save webhook</button></div>
-<h3 class="h">Partners</h3><div class="r"><input id="pnm" placeholder="Partner name"><input id="plg" placeholder="Logo link (https://...)"><input id="pwb" placeholder="Website (https://...)"><button class="btn" data-a="addpartner">Add</button></div>${L.partners.map((p,i)=>`<div class="r"><input data-pa="${i}" data-k="n" value="${E(p.n)}"><input data-pa="${i}" data-k="u" placeholder="Logo link" value="${E(p.u)}"><input data-pa="${i}" data-k="w" placeholder="Website" value="${E(p.w)}"><button class="pill" data-a="rmpartner" data-i="${i}">✕</button></div>`).join("")}
-<h3 class="h">Moderator accounts</h3><div class="r"><input id="me" placeholder="Username (no email needed)" autocapitalize="none"><input id="mp" type="password" placeholder="Password (6+ characters)" autocomplete="new-password"><button class="btn" data-a="addmod">Create</button></div>${ML.map(m=>`<div class="r"><span style="flex:1">${E(m.name||(m.email||"").replace("@rbl.local","")||"(no username yet)")}</span><button class="pill" data-a="rmmod" data-id="${m.id}">Remove</button></div>`).join("")}<p class="mut">Moderators can add posts and manage teams, players, fixtures and results.</p>`:""}
-<h3 class="h">New post</h3>${left?`<p class="msg">You can post again in about ${Math.ceil(left/60000)} min.</p>`:""}<div class="r"><input id="pt" data-dr="t" placeholder="Title" value="${E(D.t)}"></div><div class="r"><textarea id="pb" data-dr="b" rows="5" placeholder="Text">${E(D.b)}</textarea></div><div class="r"><input id="pf" data-pf="1" type="file" accept="image/*"><span id="pfn" class="mut">${D.f?E(D.f.name):""}</span></div><div class="r"><input data-dr="u" placeholder="...or paste an image link (https://...)" value="${E(D.u)}"></div><button class="btn" data-a="post">Publish post</button>
-<h3 class="h">Edit posts</h3>${P.map(p=>`<div class="pan"><div class="r"><input data-pe="${p.id}" data-k="title" value="${E(p.title)}">${A?`<button class="pill" data-a="delpost" data-id="${p.id}">Delete</button>`:""}</div><div class="r"><textarea rows="3" data-pe="${p.id}" data-k="body">${E(p.body)}</textarea></div><div class="r"><input data-pe="${p.id}" data-k="img" placeholder="Image link (https://...)" value="${/^https:/.test(p.img||"")?E(p.img):""}"></div></div>`).join("")||'<p class="mut">No posts yet.</p>'}
-<h3 class="h">Teams</h3><div class="r"><input id="tn" placeholder="Team name"><button class="btn" data-a="addteam">Add</button></div>
-${L.teams.map((n,i)=>`<div class="r">${cr(n)}<input data-rn="${i}" value="${E(n)}"><input type="number" title="Extra points" data-ep="${i}" value="${(L.ep||{})[n]||0}"><label class="pill">Logo<input type="file" accept="image/*" data-logo="${i}" hidden></label><button class="pill" data-a="logourl" data-i="${i}">Link</button><button class="pill" data-a="rmteam" data-i="${i}">Remove</button></div>`).join("")}<p class="mut">The number is each team's extra points (EP). Rename a team by editing its name.</p>
-<button class="btn" data-a="gen">Generate fixtures (everyone plays everyone)</button>
-<h3 class="h">Players</h3><div class="r"><input id="pn" placeholder="Player name"><select id="ptm"><option value="">No team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><button class="btn" data-a="addplayer">Add</button></div>
-${L.players.map((p,i)=>`<div class="r"><input data-pn="${i}" value="${E(p.n)}" style="flex:1"><select data-pt="${i}"><option value="">No team</option>${L.teams.map(n=>`<option ${n==p.t?"selected":""}>${E(n)}</option>`).join("")}</select>${[["g","Goals"],["a","Assists"],["sot","On target"],["sv","Saved"]].map(([k,t])=>`<input type="number" min="0" title="${t}" data-pl="${i}" data-k="${k}" value="${p[k]}">`).join("")}<button class="pill" data-a="rmplayer" data-i="${i}">✕</button></div>`).join("")}<p class="mut">Order of numbers: goals, assists, shots on target, shots saved.</p>
-<h3 class="h">Add a match</h3><div class="r"><input id="mmd" type="number" min="1" value="1" title="Matchday"><select id="mh"><option value="">Home team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><select id="ma"><option value="">Away team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><button class="btn" data-a="addmatch">Add</button></div>
-<h3 class="h">Results</h3>${ms.map(d=>`<p class="mut">Matchday ${d}</p>${L.matches.map((m,i)=>m.md==d?`<div class="r"><span style="flex:1;text-align:right">${E(m.h)}</span><input type="number" min="0" data-m="${i}" data-k="hs" value="${m.hs??""}"><input type="number" min="0" data-m="${i}" data-k="as" value="${m.as??""}"><span style="flex:1">${E(m.a)}</span><button class="pill" data-a="rmmatch" data-i="${i}" title="Delete match">✕</button></div>`:"").join("")}`).join("")||'<p class="mut">Add teams, then generate fixtures.</p>'}</div>`}};
-function go(){const r=R.split("/"),k=r[0],ap=$("#apply"),a=$("#app");
-ap.classList.toggle("off",k!="apply");a.hidden=k=="apply";$("#lg").textContent=U?(M?M.name||"Moderator":"Admin"):"Log in";$("#nl").classList.toggle("on",!!LV.on);$("#logo").textContent=L.name;$("#apt").textContent=T("apply","Become a moderator");$("#api").textContent=T("apply_i","");$("#ft").textContent=L.name;document.title=L.name;
-if(k!="apply")a.innerHTML='<div class="pg">'+(Object.hasOwn(V,k)?V[k](r[1]):V.home())+"</div>";if(k=="post"&&r[1]&&P.some(x=>x.id==r[1]))seen(r[1]);if(k=="live")mount()}
-const busy=()=>(/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&R=="admin")||(R=="live"&&!!PLm);
-if(db){
-onSnapshot(LD,s=>{if(s.exists())L={...L,...s.data()};if(!busy())go()},fail);
-onSnapshot(query(collection(db,"posts"),orderBy("ts","desc")),s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));if(!busy())go()},fail);
-onSnapshot(doc(db,"live","main"),s=>{LV=s.exists()?{...LV,...s.data()}:LV;go()},fail);
-onAuthStateChanged(auth,u=>{U=u;M=null;MR=false;ML=[];GM=false;unsubM&&unsubM();unsubA&&unsubA();
-if(u){unsubM=onSnapshot(doc(db,"mods",u.uid),s=>{M=s.exists()?{id:s.id,...s.data()}:null;MR=true;if(!busy())go()},()=>{MR=true;go()});
-unsubA=onSnapshot(collection(db,"mods"),s=>{ML=s.docs.map(d=>({id:d.id,...d.data()}));if(!busy())go()},()=>{})}else MR=true;go()});
-}
-addEventListener("hashchange",()=>{R=location.hash.slice(1);msg="";go();scrollTo(0,0)});
-const shrink=(f,m=900,t="image/jpeg")=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,m/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);let q=.75,u=c.toDataURL(t,q);while(u.length>700000&&q>.3&&t=="image/jpeg"){q-=.1;u=c.toDataURL(t,q)}r(u)};i.src=URL.createObjectURL(f)});
-document.addEventListener("change",async e=>{const d=e.target.dataset;if(d.pf!=null){D.f=e.target.files[0]||null;const n=$("#pfn");if(n)n.textContent=D.f?D.f.name:"";return}
-if(d.logo!=null&&e.target.files[0]){L.logos={...L.logos,[L.teams[d.logo]]:await shrink(e.target.files[0],96,"image/png")};await saveL();go()}
-else if(d.rn!=null){const o=L.teams[d.rn],n=e.target.value.trim();if(!n||L.teams.includes(n)){go();return}
-L.teams[d.rn]=n;L.matches.forEach(m=>{if(m.h==o)m.h=n;if(m.a==o)m.a=n});L.players.forEach(p=>{if(p.t==o)p.t=n});
-if(L.logos[o]){L.logos[n]=L.logos[o];delete L.logos[o]}if(L.ep[o]!=null){L.ep[n]=L.ep[o];delete L.ep[o]}await saveL();go()}});
-let tm;document.addEventListener("input",e=>{const d=e.target.dataset;if(d.dr){D[d.dr]=e.target.value;return}
-if(d.lv){LVd[d.lv]=e.target.type=="checkbox"?e.target.checked:e.target.value;return}
-if(d.pe){const v=e.target.value,k=d.k,id=d.pe;if(k=="img"&&v&&!/^https:\/\//.test(v))return;clearTimeout(PT[id+k]);PT[id+k]=setTimeout(()=>updateDoc(doc(db,"posts",id),{[k]:v}).catch(fail),700);return}
-if(d.s){L[d.s]=e.target.value}else if(d.m){L.matches[d.m][d.k]=e.target.value===""?null:+e.target.value}
-else if(d.ep!=null){L.ep={...L.ep,[L.teams[d.ep]]:+e.target.value||0}}
-else if(d.pl!=null){L.players[d.pl][d.k]=+e.target.value||0}
-else if(d.pn!=null){L.players[d.pn].n=e.target.value}else if(d.pt!=null){L.players[d.pt].t=e.target.value}
-else if(d.pg!=null){L.pg={...L.pg,[d.pg]:e.target.value}}
-else if(d.pa!=null){L.partners[d.pa][d.k]=e.target.value}else return;clearTimeout(tm);tm=setTimeout(saveL,700)});
-document.addEventListener("click",async e=>{const l=e.target.closest("a[href^='#']");if(l){e.preventDefault();R=l.getAttribute("href").slice(1);try{location.hash=R}catch(x){}msg="";go();scrollTo(0,0);return}const d=e.target.dataset;if(!d.a)return;
-try{if(d.a=="in"){const li=$("#em").value.trim();await signInWithEmailAndPassword(auth,li.includes("@")?li:li.toLowerCase()+"@rbl.local",$("#pw").value);msg=""}
-else if(d.a=="out"){try{sessionStorage.removeItem("g"+U.uid)}catch(e){}GM=false;await signOut(auth)}
-else if(d.a=="golive"){const url=(LVd.url??LV.url??"").trim(),title=(LVd.title??LV.title??"").trim()||"Live now";if(!url){msg="Paste a stream link first.";go();return}
-await setDoc(doc(db,"live","main"),{on:true,title,url,since:Date.now()});msg="You are live on the site.";if(LVd.ann)await announce(title)}
-else if(d.a=="endlive"){await setDoc(doc(db,"live","main"),{on:false},{merge:true});msg="Stream ended."}
-else if(d.a=="annc")await announce(LV.title||"Live now");
-else if(d.a=="savewh"){const u=(LVd.wh||"").trim();if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(u)){msg="That is not a Discord webhook link.";go();return}await setDoc(doc(db,"secrets","discord"),{url:u});LVd.wh="";msg="Webhook saved."}
-else if(d.a=="like"){const k="l"+d.id,p=P.find(x=>x.id==d.id);if(lsGet(k)){if(p&&(p.likes||0)>0)await updateDoc(doc(db,"posts",d.id),{likes:increment(-1)});lsSet(k,null)}else{await updateDoc(doc(db,"posts",d.id),{likes:increment(1)});lsSet(k,"1")}}
-else if(d.a=="addpartner"){const n=$("#pnm").value.trim(),u=$("#plg").value.trim(),w=$("#pwb").value.trim();if(!n){msg="Enter a partner name.";go();return}if((u&&!/^https:\/\//.test(u))||(w&&!/^https:\/\//.test(w))){msg="Links must start with https://";go();return}L.partners=[...L.partners,{n,u,w}];await saveL()}
-else if(d.a=="rmpartner"){L.partners.splice(d.i,1);await saveL()}
-else if(d.a=="cont"){if(M&&!M.name){const n=($("#un").value||"").trim();if(n.length<2){msg="Enter a username (2+ characters).";go();return}await updateDoc(doc(db,"mods",U.uid),{name:n})}setG();msg=""}
-else if(d.a=="addmod"){const un=$("#me").value.trim().toLowerCase(),pw=$("#mp").value;if(!/^[a-z0-9._-]{3,20}$/.test(un)||pw.length<6){msg="Username: 3-20 letters, numbers, . _ -   Password: 6+ characters.";go();return}
-const em=un+"@rbl.local",c=await mkUser(SA,em,pw);await setDoc(doc(db,"mods",c.user.uid),{email:em,name:un,created:Date.now()});await signOut(SA);msg="Moderator created. Username: "+un}
-else if(d.a=="rmmod"){if(confirm("Remove this moderator's access?"))await deleteDoc(doc(db,"mods",d.id))}
-else if(d.a=="post"){const t=D.t.trim();if(!t){msg="Add a title.";go();return}const u=D.u.trim();if(!D.f&&u&&!/^https:\/\//.test(u)){msg="The image link must start with https://";go();return}
-const lq=M&&M.lastPost&&M.lastPost.toMillis?M.lastPost.toMillis():0,w=M?300000-(Date.now()-lq):0;if(w>0){msg="Cooldown: you can post again in "+Math.floor(w/60000)+"m "+Math.ceil(w%60000/1000)+"s.";go();return}
-const img=D.f?await shrink(D.f):u,pd={title:t,body:D.b,img,ts:Date.now(),likes:0,views:0};
-if(M){const b=writeBatch(db);b.set(doc(collection(db,"posts")),pd);b.update(doc(db,"mods",U.uid),{lastPost:serverTimestamp()});await b.commit()}else await addDoc(collection(db,"posts"),pd);D={t:"",b:"",f:null,u:""};msg="Published."}
-else if(d.a=="delpost"){if(confirm("Delete this post for everyone?"))await deleteDoc(doc(db,"posts",d.id))}
-else if(d.a=="addteam"){const n=$("#tn").value.trim();if(n&&!L.teams.includes(n)){L.teams.push(n);await saveL()}}
-else if(d.a=="rmteam"){const n=L.teams[d.i];L.teams.splice(d.i,1);L.matches=L.matches.filter(m=>m.h!=n&&m.a!=n);L.players=L.players.filter(p=>p.t!=n);delete L.logos[n];delete L.ep[n];await saveL()}
-else if(d.a=="addmatch"){const h=$("#mh").value,a=$("#ma").value;if(!h||!a||h==a){msg="Pick two different teams.";go();return}L.matches.push({md:Math.max(1,+$("#mmd").value||1),h,a,hs:null,as:null});L.matches.sort((x,y)=>x.md-y.md);msg="Match added.";await saveL()}
-else if(d.a=="logourl"){const u=(prompt("Paste the image link (starts with https://)")||"").trim();if(!/^https:\/\//.test(u)){if(u)msg="The link must start with https://";go();return}L.logos={...L.logos,[L.teams[d.i]]:u};await saveL()}
-else if(d.a=="rmmatch"){L.matches.splice(d.i,1);await saveL()}
-else if(d.a=="addplayer"){const n=$("#pn").value.trim();if(n){L.players.push({n,t:$("#ptm").value,g:0,a:0,sot:0,sv:0});await saveL()}}
-else if(d.a=="rmplayer"){L.players.splice(d.i,1);await saveL()}
-else if(d.a=="gen"){if(L.teams.length<2){msg="Add at least 2 teams.";go();return}if(!L.matches.length||confirm("This replaces all fixtures and results. Continue?")){L.matches=gen(L.teams);await saveL()}}
-}catch(er){msg=er.code||er.message;fail(er)}go()});
-go();
-</script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
