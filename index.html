@@ -60,6 +60,26 @@ input,textarea,select{font:inherit;color:var(--fg);background:#3a3a3d;border:0;b
 .adm h3{color:var(--y);margin:26px 0 10px}
 .msg{color:var(--y);min-height:20px}
 footer{padding:40px 0 30px;color:var(--mut);font-size:12px;text-align:center}
+.discord{background:#5865F2;color:#fff!important;border-color:#5865F2;text-decoration:none}
+.discord:hover{color:#fff!important;transform:translateY(-2px)}
+.xmas{position:relative;margin-top:8px;padding:16px 14px 8px;border-radius:14px;background:linear-gradient(180deg,#1a0f14 0%,#102218 40%,#111 100%);border:1px solid #3a2418;overflow:hidden}
+.xmas-kicker{margin:0 0 8px;color:#f4ff1c;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+.xmas-banner{display:flex;gap:10px;align-items:center;background:#7a1020;color:#fff;border-radius:8px;padding:10px 12px;margin:0 0 14px;font-weight:900;font-style:italic;text-transform:uppercase}
+.snow{pointer-events:none;position:absolute;inset:0;overflow:hidden}
+.snow i{position:absolute;top:-12px;color:#fff;opacity:.7;font-style:normal;animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translateY(70vh) rotate(180deg)}}
+.giftfx{background:linear-gradient(90deg,#3a1218,#16301c)!important;border:1px solid #f4ff1c55}
+.giftfx .s{color:#fff!important;background:#b11226;border-radius:99px;padding:2px 8px;font-size:11px;letter-spacing:.06em}
+.gift{display:inline-flex;align-items:center;gap:6px}
+.giftbox{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:linear-gradient(#c8102e,#7a1020);box-shadow:inset 0 0 0 2px #f4ff1c;font-size:14px}
+.xmas-up{background:#1c1410}
+.xmas-admin{background:linear-gradient(180deg,#241418,#122016);border:1px solid #f4ff1c33;border-radius:12px;padding:14px;margin:8px 0 16px}
+.xstage{min-height:92px;border-radius:10px;background:#0c0c0c;padding:12px;margin-bottom:10px;border:1px dashed #f4ff1c55}
+.slot{display:flex;justify-content:center;align-items:center;gap:12px;font-weight:900;font-style:italic;text-transform:uppercase;font-size:18px}
+.slot i{color:#f4ff1c;font-style:normal}
+.xmas-row{background:#ffffff0d;border-radius:6px;padding:6px 8px}
+.wrap{flex-wrap:wrap}
+
 #intro{position:fixed;inset:0;z-index:20;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s,visibility .6s}
 #intro.out{opacity:0;visibility:hidden}
 .bw{animation:drop 1.5s cubic-bezier(.4,0,.6,1) both}
@@ -116,12 +136,12 @@ table.l td:nth-child(2),table.l th:nth-child(2){text-align:center}table.l td:fir
 <div class="top"></div>
 <header><div class="w"><a class="logo h" id="logo" href="#">Ragdoll Baller League</a>
 <nav><a href="#">Home</a><a href="#live" id="nl">Live</a><a href="#table">Table</a><a href="#fixtures">Fixtures</a><a href="#players">Players</a><a href="#teamstats">Teams</a><a href="#rules">Rules</a><a href="#partners">Partners</a><a href="#apply">Apply</a></nav>
-<a class="pill on" id="lg" href="#admin">Log in</a></div></header>
+<a class="pill discord" href="https://discord.gg/N5MKh8jgg" target="_blank" rel="noopener noreferrer">Join Discord</a><a class="pill on" id="lg" href="#admin">Log in</a></div></header>
 <main class="w" id="app"></main>
 <div class="w pg off" id="apply">
 <a class="pill back" href="#">← Back to home</a>
 <h2 class="t h" id="apt">Become a moderator</h2><p class="mut" id="api"></p>
-<div style="overflow-x:auto"><script type="text/javascript" src="https://surveymars.com/js/qembed.js?activity=iJs9C21Jx&source=iframe&width=912"></script></div>
+<div id="applybox" style="overflow-x:auto"></div>
 </div>
 <footer>© <span id="ft">Ragdoll Baller League</span></footer>
 <script type="module">
@@ -154,7 +174,21 @@ let D={t:"",b:"",f:null,u:""};const PT={};
 let M=null,MR=false,ML=[],GM=false,unsubM,unsubA;
 let LV={on:false,title:"",url:"",since:0},LVd={ann:true,ping:false},PLm="";
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-const seen=id=>{if(!db||lsGet("v"+id))return;lsSet("v"+id,"1");updateDoc(doc(db,"posts",id),{views:increment(1)}).catch(()=>{})};
+let rolling=false,vault=null,pendingDraw=null;const viewing=new Set(),liking=new Set();
+const seen=async id=>{if(!db||lsGet("v"+id)||viewing.has(id))return;viewing.add(id);const p=P.find(x=>x.id===id);try{await updateDoc(doc(db,"posts",id),{views:increment(1)});lsSet("v"+id,"1");if(p)p.views=(Number(p.views)||0)+1;if(R.split("/")[0]==="post"&&!busy())go();}catch(e){viewing.delete(id);fail(e);}};
+async function loadVault(){if(!db||!U){vault=null;return;}try{const s=await getDoc(doc(db,"secrets","draw"));vault=s.exists()?s.data():null;}catch(e){vault=null;}}
+const isSealed=m=>!!(m&&(m.sealed||!m.h||!m.a));
+function shuffle(a){const t=[...a];for(let i=t.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t[i],t[j]]=[t[j],t[i]];}return t;}
+function drawOne(md){const t=shuffle(L.teams);const bye=t.length%2?t.pop():"";const fixtures=[];for(let i=0;i<t.length;i+=2){const swap=Math.random()<0.5;fixtures.push({md,h:swap?t[i+1]:t[i],a:swap?t[i]:t[i+1]});}return{fixtures,bye};}
+function drawSeason(){const played=L.matches.filter(m=>m.hs!=null&&m.as!=null);const shift=played.reduce((n,m)=>Math.max(n,m.md||0),0);const fixtures=gen(shuffle(L.teams)).map(m=>{const swap=Math.random()<0.5;return{md:m.md+shift,h:swap?m.a:m.h,a:swap?m.h:m.a};});return{fixtures,bye:""};}
+function nextUp(){return L.matches.filter(m=>m.hs==null).slice(0,6).map(m=>isSealed(m)?`<div class="up xmas-up"><b><span class="giftbox">🎁</span> Wrapped</b><small>MD ${m.md}</small><b>Wrapped <span class="giftbox">🎁</span></b></div>`:`<div class="up"><b>${cr(m.h)}${E(m.h)}</b><small>MD ${m.md}</small><b>${E(m.a)}${cr(m.a).replace('margin-right:8px','')}</b></div>`).join("")||'<span class="mut">No fixtures yet.</span>';}
+function fxBlock(){const mds=[...new Set(L.matches.map(m=>m.md))];const snow=Array.from({length:14},(_,i)=>`<i style="left:${(i*7)%100}%;animation-duration:${7+i%5}s;animation-delay:-${i}s;font-size:${10+(i%4)*3}px">❄</i>`).join("");const any=L.matches.some(isSealed);const body=mds.map(d=>`<h3 class="h mut">Matchday ${d}</h3>${L.matches.filter(m=>m.md==d).map((m,i)=>isSealed(m)?`<div class="fx giftfx in" style="--i:${i}"><span class="gift"><span class="giftbox">🎁</span> Present ${m.gift||i+1}</span><span class="s">SEALED</span><span class="gift">Present ${m.gift||i+1} <span class="giftbox">🎁</span></span></div>`:`<div class="fx in" style="--i:${i}"><span>${E(m.h)} ${cr(m.h).replace("margin-right:8px","")}</span><span class="s">${m.hs==null?"vs":m.hs+" – "+m.as}</span><span>${cr(m.a)}${E(m.a)}</span></div>`).join("")}`).join("")||'<p class="mut">No fixtures yet.</p>';return`<div class="xmas"><div class="snow" aria-hidden="true">${snow}</div><p class="xmas-kicker">Christmas draw</p>${any?'<div class="xmas-banner"><span class="giftbox">🎁</span> Fixtures are wrapped. Who plays stays secret until they are unwrapped.</div>':''}${body}</div>`;}
+function drawRows(list){return (list||[]).map(m=>`<div class="r xmas-row"><span style="flex:1;text-align:right">${E(m.h)}</span><b style="color:#f4ff1c">vs</b><span style="flex:1">${E(m.a)}</span><small class="mut">MD ${m.md}</small></div>`).join("");}
+function drawPanel(){const rows=drawRows(pendingDraw&&pendingDraw.fixtures);const vrows=drawRows(vault&&vault.fixtures);const bye=pendingDraw&&pendingDraw.bye?`<p class="mut">Bye: ${E(pendingDraw.bye)}</p>`:"";return`<h3 class="h">Christmas fixture draw</h3><div class="xmas-admin"><p class="mut">Roll a fresh draw, then seal it. Sealed fixtures go on the site as wrapped presents. Team names stay in this vault — they are not written to the public league.</p><div class="xstage" id="xstage">${pendingDraw?`<p class="xmas-kicker">Ready to seal — only you can see this</p>${rows}${bye}`:'<p class="mut">No roll yet. Shake the sack.</p>'}</div><div class="r wrap"><button class="btn" type="button" data-a="rollmd">Roll one matchday</button><button class="btn" type="button" data-a="rollseason">Roll full season</button><button class="btn" type="button" data-a="seal">Seal & publish locked</button><button class="pill" type="button" data-a="unwrap1">Unwrap next matchday</button><button class="pill" type="button" data-a="unwrapall">Unwrap everything</button></div>${vault&&vault.fixtures&&vault.fixtures.length?`<h3 class="h">Vault — admins only</h3><p class="mut">${vault.sealed?"Locked on the public site.":"Last draw is unwrapped on the site."}</p>${vrows}`:'<p class="mut">Vault is empty.</p>'}</div>`;}
+async function roll(mode){if(L.teams.length<2){msg="Add at least 2 teams.";go();return;}rolling=true;try{go();const ticks=16;for(let t=0;t<ticks;t++){const el=document.getElementById("xstage");if(el){const a=L.teams[Math.floor(Math.random()*L.teams.length)],b=L.teams[Math.floor(Math.random()*L.teams.length)];el.innerHTML=`<div class="slot"><span class="giftbox">🎁</span><span>${E(a)}</span><i>vs</i><span>${E(b)}</span><span class="giftbox">🎁</span></div><p class="mut">Shaking the presents…</p>`;}await new Promise(r=>setTimeout(r,80+t*16));}const md=L.matches.reduce((n,m)=>Math.max(n,m.md||0),0)+1;pendingDraw=mode==="md"?drawOne(md):drawSeason();msg=mode==="md"?"Matchday rolled. Seal it to publish wrapped.":"Season rolled. Seal it to publish wrapped.";}finally{rolling=false;go();}}
+async function sealPending(){if(!pendingDraw||!pendingDraw.fixtures||!pendingDraw.fixtures.length){msg="Roll a draw first.";return;}if(!confirm("Publish this draw locked? The site will show wrapped presents and hide who plays."))return;const fixtures=pendingDraw.fixtures.map(m=>({md:+m.md,h:m.h,a:m.a}));const payload={fixtures,bye:pendingDraw.bye||"",sealed:true,at:Date.now()};await setDoc(doc(db,"secrets","draw"),payload);const played=L.matches.filter(m=>m.hs!=null&&m.as!=null);const sealed=fixtures.map((m,i)=>({md:m.md,sealed:true,gift:i+1,hs:null,as:null}));L.matches=[...played,...sealed].sort((a,b)=>a.md-b.md||(a.gift||0)-(b.gift||0));vault=payload;pendingDraw=null;await saveL();msg="Sealed. Public fixtures are wrapped.";}
+async function unwrap(onlyNext){if(!vault||!vault.fixtures)await loadVault();if(!vault||!vault.fixtures||!vault.fixtures.length){msg="Nothing in the vault.";return;}let mds=[...new Set(vault.fixtures.map(f=>f.md))].sort((a,b)=>a-b);if(onlyNext){const sealedMds=new Set(L.matches.filter(m=>m.sealed).map(m=>m.md));const next=mds.find(d=>sealedMds.has(d));if(next==null){msg="Nothing left to unwrap.";return;}mds=[next];}const keep=L.matches.filter(m=>!(m.sealed&&mds.includes(m.md)));const add=vault.fixtures.filter(f=>mds.includes(f.md)).map(f=>({md:f.md,h:f.h,a:f.a,hs:null,as:null,sealed:false}));L.matches=[...keep,...add].sort((a,b)=>a.md-b.md);const still=L.matches.some(m=>m.sealed);const payload={...vault,sealed:still,at:Date.now()};await setDoc(doc(db,"secrets","draw"),payload);vault=payload;await saveL();msg=onlyNext?"Matchday unwrapped.":"All fixtures unwrapped.";}
+
 const loadHls=()=>window.Hls?Promise.resolve(window.Hls):new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";e.onload=()=>ok(window.Hls);e.onerror=no;document.head.appendChild(e)});
 function mount(){const c=document.getElementById("plr");if(!c)return;PLm="";c.innerHTML="";if(!LV.on||!LV.url)return;
 const u=LV.url.trim(),yt=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/),tw=u.match(/twitch\.tv\/(\w+)/);
@@ -203,17 +237,17 @@ for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=t[i],b=t[n-1-i];if(a&&b)o.
 const card=(p,i,c)=>`<a class="${c} in" style="--i:${i}" href="#post/${p.id}">${im(p)}<div class="cap h">${E(p.title)}<small>♥ ${p.likes||0} · 👁 ${p.views||0}</small></div></a>`;
 const V={
 home(){const p=P[0];return`${LV.on?`<a class="livebar in" href="#live"><i class="dot"></i>Live now: ${E(LV.title)}<b>Watch</b></a>`:""}<div class="grid"><div>${p?card(p,0,"hero"):'<div class="pan in">No news yet.</div>'}<div class="cards">${P.slice(1).map((x,i)=>card(x,i+1,"card")).join("")}</div></div>
-<aside><div class="pan in"><h3 class="h">Next up</h3>${L.matches.filter(m=>m.hs==null).slice(0,6).map(m=>`<div class="up"><b>${cr(m.h)}${E(m.h)}</b><small>MD ${m.md}</small><b>${E(m.a)}${cr(m.a).replace('margin-right:8px','')}</b></div>`).join("")||'<span class="mut">No fixtures yet.</span>'}</div>
+<aside><div class="pan in"><h3 class="h">Next up</h3>${nextUp()}</div>
 <div class="pan in" style="--i:2"><h3 class="h">${E(T("cta","Want to help out?"))}</h3><p class="mut">${E(T("cta_i","We are looking for moderators."))}</p><a class="btn" href="#apply">${E(T("cta_b","Apply now"))}</a></div></aside></div>`},
 table(){const t=table();return`${back}${H("table","League table")}<div class="pan scroll"><table><thead><tr><th>#</th><th>CLUB</th><th>PLD</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>EP</th><th>PTS</th></tr></thead><tbody>${t.map((r,i)=>`<tr style="--i:${i}"><td>${i+1}</td><td>${cr(r.n)}${E(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf-r.ga}</td><td>${r.ep}</td><td>${r.pts+r.ep}</td></tr>`).join("")}</tbody></table>${t.length?"":'<p class="mut">No teams yet.</p>'}${L.note?`<p class="mut" style="font-size:11px;text-align:center">${E(L.note)}</p>`:""}</div>`},
-fixtures(){const mds=[...new Set(L.matches.map(m=>m.md))];return`${back}${H("fixtures","Fixtures & results")}${mds.map(d=>`<h3 class="h mut">Matchday ${d}</h3>${L.matches.filter(m=>m.md==d).map((m,i)=>`<div class="fx in" style="--i:${i}"><span>${E(m.h)} ${cr(m.h).replace("margin-right:8px","")}</span><span class="s">${m.hs==null?"vs":m.hs+" – "+m.as}</span><span>${cr(m.a)}${E(m.a)}</span></div>`).join("")}`).join("")||'<p class="mut">No fixtures yet.</p>'}`},
+fixtures(){return`${back}${H("fixtures","Fixtures & results")}${fxBlock()}`},
 players(){const S=[["Goals","g"],["Assists","a"],["Shots on target","sot"],["Shots saved","sv"]];
 return`${back}${H("players","Player stats")}<div class="pgrid">${S.map(([t,k],i)=>{const r=[...L.players].filter(p=>p[k]>0).sort((x,y)=>y[k]-x[k]).slice(0,5);return`<div class="pan in" style="--i:${i}"><h3 class="h">${t}</h3>${r.map((p,j)=>`<div class="up2"><span>${j+1}. ${p.t?cr(p.t):""}${E(p.n)}</span><b>${p[k]}</b></div>`).join("")||'<span class="mut">No data yet.</span>'}</div>`}).join("")}</div>`},
 teamstats(){const t=table();return`${back}${H("teamstats","Team stats")}<div class="pan scroll"><table class="l"><thead><tr><th>CLUB</th><th>PLD</th><th>GF</th><th>GA</th><th>GD</th><th>GF/G</th><th>GA/G</th></tr></thead><tbody>${t.map((r,i)=>`<tr style="--i:${i}"><td>${cr(r.n)}${E(r.n)}</td><td>${r.p}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gf-r.ga}</td><td>${r.p?(r.gf/r.p).toFixed(1):"-"}</td><td>${r.p?(r.ga/r.p).toFixed(1):"-"}</td></tr>`).join("")}</tbody></table>${t.length?"":'<p class="mut">No teams yet.</p>'}</div>`},
 live(){return`${back}${H("live","Live")}${LV.on?`<p class="mut">${E(LV.title)}</p>`:'<div class="pan"><p class="mut">We are not live right now. Check back soon!</p></div>'}<div class="plr" id="plr"></div>`},
 partners(){const ok=u=>/^https:\/\//.test(u||"");return`${back}${H("partners","Our partners")}<div class="pgrid3">${L.partners.map((p,i)=>`<a class="pan in ptn" style="--i:${i}" ${ok(p.w)?`href="${E(p.w)}" target="_blank" rel="noopener noreferrer"`:""}>${ok(p.u)?`<img src="${E(p.u)}" alt="">`:""}<b class="h">${E(p.n)}</b></a>`).join("")||'<p class="mut">No partners yet.</p>'}</div>`},
 rules(){return`${back}${H("rules","Rules")}<div class="art"><p>${E(L.rules||RULES)}</p></div>`},
-post(id){const p=P.find(x=>x.id==id);return back+(p?`<article class="art"><h2 class="t h">${E(p.title)}</h2><span class="mut">${new Date(p.ts).toLocaleDateString()}</span>${im(p)}<p>${E(p.body)}</p><div class="act"><button class="like ${lsGet("l"+p.id)?"on":""}" data-a="like" data-id="${p.id}">♥ ${p.likes||0}</button><span class="mut">👁 ${p.views||0} views</span></div></article>`:'<p class="mut">Post not found.</p>')},
+post(id){const p=P.find(x=>x.id==id);return back+(p?`<article class="art"><h2 class="t h">${E(p.title)}</h2><span class="mut">${new Date(p.ts).toLocaleDateString()}</span>${im(p)}<p>${E(p.body)}</p><div class="act"><button type="button" class="like ${lsGet("l"+p.id)?"on":""}" data-a="like" data-id="${p.id}">♥ ${Number(p.likes)||0}</button><span class="mut" data-views>👁 ${Number(p.views)||0} views</span></div></article>`:'<p class="mut">Post not found.</p>')},
 admin(){if(!U)return`${back}<div style="max-width:360px"><h2 class="t h">Admin login</h2><div class="r"><input id="em" type="text" placeholder="Email or username" autocomplete="username" autocapitalize="none"></div><div class="r"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div><button class="btn" data-a="in">Log in</button><p class="msg">${E(msg)}</p></div>`;
 if(!MR)return`${back}<p class="mut">Loading...</p>`;
 if(M&&!gOK())return`<div class="gate"><h2 class="t h">${M.name?"Hey, "+E(M.name):"Welcome"}</h2>${M.name?"":'<p class="mut">Choose a username to continue.</p><div class="r"><input id="un" placeholder="Username" maxlength="24"></div>'}<button class="btn" data-a="cont">Continue</button><p class="msg">${E(msg)}</p></div>`;
@@ -235,21 +269,21 @@ ${A?`<h3 class="h">Site</h3><div class="r"><input data-s="name" value="${E(L.nam
 <h3 class="h">Edit posts</h3>${P.map(p=>`<div class="pan"><div class="r"><input data-pe="${p.id}" data-k="title" value="${E(p.title)}">${A?`<button class="pill" data-a="delpost" data-id="${p.id}">Delete</button>`:""}</div><div class="r"><textarea rows="3" data-pe="${p.id}" data-k="body">${E(p.body)}</textarea></div><div class="r"><input data-pe="${p.id}" data-k="img" placeholder="Image link (https://...)" value="${/^https:/.test(p.img||"")?E(p.img):""}"></div></div>`).join("")||'<p class="mut">No posts yet.</p>'}
 <h3 class="h">Teams</h3><div class="r"><input id="tn" placeholder="Team name"><button class="btn" data-a="addteam">Add</button></div>
 ${L.teams.map((n,i)=>`<div class="r">${cr(n)}<input data-rn="${i}" value="${E(n)}"><input type="number" title="Extra points" data-ep="${i}" value="${(L.ep||{})[n]||0}"><label class="pill">Logo<input type="file" accept="image/*" data-logo="${i}" hidden></label><button class="pill" data-a="logourl" data-i="${i}">Link</button><button class="pill" data-a="rmteam" data-i="${i}">Remove</button></div>`).join("")}<p class="mut">The number is each team's extra points (EP). Rename a team by editing its name.</p>
-<button class="btn" data-a="gen">Generate fixtures (everyone plays everyone)</button>
+${A?drawPanel():""}<button class="btn" data-a="gen">Generate fixtures (everyone plays everyone)</button>
 <h3 class="h">Players</h3><div class="r"><input id="pn" placeholder="Player name"><select id="ptm"><option value="">No team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><button class="btn" data-a="addplayer">Add</button></div>
 ${L.players.map((p,i)=>`<div class="r"><input data-pn="${i}" value="${E(p.n)}" style="flex:1"><select data-pt="${i}"><option value="">No team</option>${L.teams.map(n=>`<option ${n==p.t?"selected":""}>${E(n)}</option>`).join("")}</select>${[["g","Goals"],["a","Assists"],["sot","On target"],["sv","Saved"]].map(([k,t])=>`<input type="number" min="0" title="${t}" data-pl="${i}" data-k="${k}" value="${p[k]}">`).join("")}<button class="pill" data-a="rmplayer" data-i="${i}">✕</button></div>`).join("")}<p class="mut">Order of numbers: goals, assists, shots on target, shots saved.</p>
 <h3 class="h">Add a match</h3><div class="r"><input id="mmd" type="number" min="1" value="1" title="Matchday"><select id="mh"><option value="">Home team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><select id="ma"><option value="">Away team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><button class="btn" data-a="addmatch">Add</button></div>
-<h3 class="h">Results</h3>${ms.map(d=>`<p class="mut">Matchday ${d}</p>${L.matches.map((m,i)=>m.md==d?`<div class="r"><span style="flex:1;text-align:right">${E(m.h)}</span><input type="number" min="0" data-m="${i}" data-k="hs" value="${m.hs??""}"><input type="number" min="0" data-m="${i}" data-k="as" value="${m.as??""}"><span style="flex:1">${E(m.a)}</span><button class="pill" data-a="rmmatch" data-i="${i}" title="Delete match">✕</button></div>`:"").join("")}`).join("")||'<p class="mut">Add teams, then generate fixtures.</p>'}</div>`}};
+<h3 class="h">Results</h3>${ms.map(d=>`<p class="mut">Matchday ${d}</p>${L.matches.map((m,i)=>m.md==d?`<div class="r"><span style="flex:1;text-align:right">${m.sealed?"🎁 Wrapped":E(m.h)}</span><input type="number" min="0" data-m="${i}" data-k="hs" value="${m.hs??""}"><input type="number" min="0" data-m="${i}" data-k="as" value="${m.as??""}"><span style="flex:1">${m.sealed?"Wrapped 🎁":E(m.a)}</span><button class="pill" data-a="rmmatch" data-i="${i}" title="Delete match">✕</button></div>`:"").join("")}`).join("")||'<p class="mut">Add teams, then generate fixtures.</p>'}</div>`}};
 function go(){const r=R.split("/"),k=r[0],ap=$("#apply"),a=$("#app");
 ap.classList.toggle("off",k!="apply");a.hidden=k=="apply";$("#lg").textContent=U?(M?M.name||"Moderator":"Admin"):"Log in";$("#nl").classList.toggle("on",!!LV.on);$("#logo").textContent=L.name;$("#apt").textContent=T("apply","Become a moderator");$("#api").textContent=T("apply_i","");$("#ft").textContent=L.name;document.title=L.name;
-if(k!="apply")a.innerHTML='<div class="pg">'+(Object.hasOwn(V,k)?V[k](r[1]):V.home())+"</div>";if(k=="post"&&r[1]&&P.some(x=>x.id==r[1]))seen(r[1]);if(k=="live")mount()}
-const busy=()=>(/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&R=="admin")||(R=="live"&&!!PLm);
+if(k!="apply")a.innerHTML='<div class="pg">'+(Object.hasOwn(V,k)?V[k](r[1]):V.home())+"</div>";if(k=="apply"&&!document.getElementById("qembed")){const s=document.createElement("script");s.id="qembed";s.src="https://surveymars.com/js/qembed.js?activity=iJs9C21Jx&source=iframe&width=912";document.getElementById("applybox").appendChild(s);}if(k=="post"&&r[1]&&P.some(x=>x.id==r[1]))seen(r[1]);if(k=="live")mount()}
+const busy=()=>rolling||(/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&R=="admin")||(R=="live"&&!!PLm);
 if(db){
 onSnapshot(LD,s=>{if(s.exists())L={...L,...s.data()};if(!busy())go()},fail);
 onSnapshot(query(collection(db,"posts"),orderBy("ts","desc")),s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));if(!busy())go()},fail);
 onSnapshot(doc(db,"live","main"),s=>{LV=s.exists()?{...LV,...s.data()}:LV;go()},fail);
 onAuthStateChanged(auth,u=>{U=u;M=null;MR=false;ML=[];GM=false;unsubM&&unsubM();unsubA&&unsubA();
-if(u){unsubM=onSnapshot(doc(db,"mods",u.uid),s=>{M=s.exists()?{id:s.id,...s.data()}:null;MR=true;if(!busy())go()},()=>{MR=true;go()});
+if(u){unsubM=onSnapshot(doc(db,"mods",u.uid),async s=>{M=s.exists()?{id:s.id,...s.data()}:null;MR=true;if(!M)await loadVault();else vault=null;if(!busy())go()},()=>{MR=true;go()});
 unsubA=onSnapshot(collection(db,"mods"),s=>{ML=s.docs.map(d=>({id:d.id,...d.data()}));if(!busy())go()},()=>{})}else MR=true;go()});
 }
 addEventListener("hashchange",()=>{R=location.hash.slice(1);msg="";go();scrollTo(0,0)});
@@ -268,7 +302,7 @@ else if(d.pl!=null){L.players[d.pl][d.k]=+e.target.value||0}
 else if(d.pn!=null){L.players[d.pn].n=e.target.value}else if(d.pt!=null){L.players[d.pt].t=e.target.value}
 else if(d.pg!=null){L.pg={...L.pg,[d.pg]:e.target.value}}
 else if(d.pa!=null){L.partners[d.pa][d.k]=e.target.value}else return;clearTimeout(tm);tm=setTimeout(saveL,700)});
-document.addEventListener("click",async e=>{const l=e.target.closest("a[href^='#']");if(l){e.preventDefault();R=l.getAttribute("href").slice(1);try{location.hash=R}catch(x){}msg="";go();scrollTo(0,0);return}const d=e.target.dataset;if(!d.a)return;
+document.addEventListener("click",async e=>{const l=e.target.closest("a[href^='#']");if(l){e.preventDefault();R=l.getAttribute("href").slice(1);try{location.hash=R}catch(x){}msg="";go();scrollTo(0,0);return}const hit=e.target&&e.target.closest?e.target.closest("[data-a]"):null;if(!hit)return;const d=hit.dataset;
 try{if(d.a=="in"){const li=$("#em").value.trim();await signInWithEmailAndPassword(auth,li.includes("@")?li:li.toLowerCase()+"@rbl.local",$("#pw").value);msg=""}
 else if(d.a=="out"){try{sessionStorage.removeItem("g"+U.uid)}catch(e){}GM=false;await signOut(auth)}
 else if(d.a=="golive"){const url=(LVd.url??LV.url??"").trim(),title=(LVd.title??LV.title??"").trim()||"Live now";if(!url){msg="Paste a stream link first.";go();return}
@@ -276,7 +310,7 @@ await setDoc(doc(db,"live","main"),{on:true,title,url,since:Date.now()});msg="Yo
 else if(d.a=="endlive"){await setDoc(doc(db,"live","main"),{on:false},{merge:true});msg="Stream ended."}
 else if(d.a=="annc")await announce(LV.title||"Live now");
 else if(d.a=="savewh"){const u=(LVd.wh||"").trim();if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(u)){msg="That is not a Discord webhook link.";go();return}await setDoc(doc(db,"secrets","discord"),{url:u});LVd.wh="";msg="Webhook saved."}
-else if(d.a=="like"){const k="l"+d.id,p=P.find(x=>x.id==d.id);if(lsGet(k)){if(p&&(p.likes||0)>0)await updateDoc(doc(db,"posts",d.id),{likes:increment(-1)});lsSet(k,null)}else{await updateDoc(doc(db,"posts",d.id),{likes:increment(1)});lsSet(k,"1")}}
+else if(d.a=="like"){const id=d.id;if(!id||liking.has(id))return;liking.add(id);const k="l"+id,p=P.find(x=>x.id==id),on=!!lsGet(k),before=p?Number(p.likes)||0:0;if(on)lsSet(k,null);else lsSet(k,"1");if(p)p.likes=Math.max(0,before+(on?-1:1));go();try{await updateDoc(doc(db,"posts",id),{likes:increment(on?-1:1)});}catch(err){if(on)lsSet(k,"1");else lsSet(k,null);if(p)p.likes=before;throw err;}finally{liking.delete(id);}}
 else if(d.a=="addpartner"){const n=$("#pnm").value.trim(),u=$("#plg").value.trim(),w=$("#pwb").value.trim();if(!n){msg="Enter a partner name.";go();return}if((u&&!/^https:\/\//.test(u))||(w&&!/^https:\/\//.test(w))){msg="Links must start with https://";go();return}L.partners=[...L.partners,{n,u,w}];await saveL()}
 else if(d.a=="rmpartner"){L.partners.splice(d.i,1);await saveL()}
 else if(d.a=="cont"){if(M&&!M.name){const n=($("#un").value||"").trim();if(n.length<2){msg="Enter a username (2+ characters).";go();return}await updateDoc(doc(db,"mods",U.uid),{name:n})}setG();msg=""}
@@ -295,7 +329,12 @@ else if(d.a=="logourl"){const u=(prompt("Paste the image link (starts with https
 else if(d.a=="rmmatch"){L.matches.splice(d.i,1);await saveL()}
 else if(d.a=="addplayer"){const n=$("#pn").value.trim();if(n){L.players.push({n,t:$("#ptm").value,g:0,a:0,sot:0,sv:0});await saveL()}}
 else if(d.a=="rmplayer"){L.players.splice(d.i,1);await saveL()}
-else if(d.a=="gen"){if(L.teams.length<2){msg="Add at least 2 teams.";go();return}if(!L.matches.length||confirm("This replaces all fixtures and results. Continue?")){L.matches=gen(L.teams);await saveL()}}
+else if(d.a=="rollmd"){await roll("md");return;}
+else if(d.a=="rollseason"){await roll("season");return;}
+else if(d.a=="seal"){await sealPending();}
+else if(d.a=="unwrap1"){await unwrap(true);}
+else if(d.a=="unwrapall"){if(confirm("Reveal every sealed fixture on the site?"))await unwrap(false);}
+else if(d.a=="gen"){if(L.teams.length<2){msg="Add at least 2 teams.";go();return}if(!L.matches.length||confirm("This replaces all fixtures and results, including a sealed draw. Continue?")){L.matches=gen(L.teams);await saveL()}}
 }catch(er){msg=er.code||er.message;fail(er)}go()});
 go();
 </script>
