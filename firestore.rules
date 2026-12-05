@@ -44,11 +44,6 @@ service cloud.firestore {
              .hasOnly(['teams', 'matches', 'players', 'logos', 'ep']);
     }
 
-    match /wheel/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
     match /draw/{id} {
       allow read: if true;
       allow write: if isAdmin();
