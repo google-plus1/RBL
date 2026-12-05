@@ -84,3 +84,16 @@ Open **Draw** in the menu. Logged in as admin, you get the draw controls on that
 Everyone who opens the Draw page sees the draw happen live. For streaming, add a browser source in OBS with the link `https://your-site/#stage` (the draw only, with no menus), and control it from the Draw page in another browser tab. The voice runs in the browser where it is switched on, so use your own browser's voice and capture your computer's audio in OBS.
 
 Republish `firestore.rules` so the `draw` collection is allowed.
+
+## Spin the wheel
+
+Open **Wheel** in the menu. Logged in as admin, the controls are on that page:
+- Set the number of minutes and click **Schedule spin**, or click **Start in 10 seconds**. The page then shows a big countdown, and the home page shows a "Wheel spin in ..." bar for everyone.
+- When the countdown reaches zero the wheel spins by itself, one team at a time: the first spin picks a home team, the next picks its opponent, and so on until everyone is matched. If the number of teams is odd, the last team gets a bye. Everyone who has the page open sees the same spins.
+- **Add matchups as fixtures** (after the draw is complete) adds the pairings to the league fixtures for the matchday you set.
+- **Voice** reads out each result. Switch it on with a click first.
+- For OBS use `https://your-site/#wheelstage` as a browser source, and control it from the Wheel page in another browser tab.
+
+Things to know: the result is decided when you schedule the spin, and the spins are timed from the clocks on each device, so very wrong device clocks can be a few seconds off. Anyone who knows how to read your Firebase database could see the result before the spin.
+
+Republish `firestore.rules` so the `wheel` collection is allowed.
