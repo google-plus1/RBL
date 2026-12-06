@@ -86,6 +86,39 @@ h2.t{background:linear-gradient(90deg,#fff 40%,var(--y) 50%,#fff 60%);background
 .glow{position:fixed;left:-150px;top:-150px;width:300px;height:300px;border-radius:50%;background:radial-gradient(#f4ff1c22,transparent 65%);pointer-events:none;z-index:-1}
 @media(hover:none){.glow{display:none}}
 .gate{max-width:420px;padding-top:40px}
+.tbl table{min-width:660px}
+.rk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#3a3a3d;font:900 12px Archivo,Arial,sans-serif}
+.tr.first .rk{background:linear-gradient(145deg,#ffe666,#f4ff1c);color:#000}
+.tr:nth-child(2) .rk,.tr:nth-child(3) .rk{background:#4cc2ff;color:#00224f}
+.tr.last .rk{background:#8a1b2b}
+.tr{cursor:pointer;transition:background .2s}.tr:hover{background:#ffffff14}
+.tbl td.cl{font-family:Archivo,Arial,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;white-space:nowrap}
+.tbl td b{font-family:Archivo,Arial,sans-serif;font-size:15px}
+.gd.pos{color:#7bff9d}.gd.neg{color:#ff6b7a}
+.fm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font:900 10px Archivo,Arial;font-style:normal;margin-right:3px;color:#000}
+.fm.W{background:#35d07f}.fm.D{background:#c9c9cf}.fm.L{background:#ff5d73}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.fxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.mc{display:block;background:var(--pan);border-radius:12px;padding:12px 14px;transition:transform .2s,box-shadow .2s,background .2s;border:1px solid transparent}
+.mc:hover{transform:translateY(-3px);background:#333336;border-color:var(--y);box-shadow:0 10px 24px #0008}
+.mh{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);margin-bottom:8px}
+.bd{border-radius:20px;padding:2px 10px;font-weight:900;font-size:10px;letter-spacing:.06em;display:inline-block}
+.bd.ft{background:#35d07f;color:#00331a}.bd.up{background:#3a3a3d;color:#ddd}
+.mm{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-weight:900;font-style:italic;text-transform:uppercase}
+.mm .tl{text-align:right}.mm .tl .cr{margin:0 0 0 8px}.mm .tr2 .cr{margin:0 8px 0 0}.mm .win{color:var(--y)}
+.sc2{background:#111;border-radius:8px;padding:6px 12px;min-width:64px;text-align:center;font-size:18px;color:var(--y)}
+.mhero{background:linear-gradient(145deg,#12408a,#06214f);border-radius:16px;padding:22px;margin:14px 0;text-align:center;border:1px solid #ffffff22}
+.mb{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.ms{display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .2s}.ms:hover{transform:scale(1.04)}
+.ms .cr,.tp .cr{width:84px;height:84px;margin:0;font-size:26px}
+.big{font-size:clamp(32px,7vw,60px);font-weight:900;font-style:italic;line-height:1;margin-bottom:6px}
+.ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stg{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.stg div{background:#0006;border-radius:10px;padding:8px 14px;min-width:64px}.stg b{display:block;font-size:20px}
+.tp{display:flex;flex-direction:column;align-items:center;gap:6px}
+a.back+a.pill{margin-left:8px}
+.pan .mc{background:#1e1e20}.pan .mc:hover{background:#2a2a2d}
+a.up2{transition:color .2s}a.up2:hover{color:var(--y)}
 body.stg header,body.stg footer,body.stg .top,body.stg .bgb,body.stg .glow,body.stg #intro,body.stg .back{display:none!important}
 body.stg{background:radial-gradient(ellipse at 50% 20%,#123f86,#050f24 70%)}
 .dstage{text-align:center;padding-top:6px}
@@ -303,20 +336,45 @@ MATCH RULES & SETTINGS
 All matches must follow these official RBL settings.`;
 const T=(k,d)=>((L.pg||{})[k])||d;
 const H=(k,d)=>`<h2 class="t h">${E(T(k,d))}</h2>${T(k+"_i","")?`<p class="mut">${E(T(k+"_i",""))}</p>`:""}`;
-const saveL=()=>(M?updateDoc(LD,{teams:L.teams,matches:L.matches,players:L.players,logos:L.logos,ep:L.ep}):setDoc(LD,L)).catch(e=>{msg="Not saved: "+e.code;fail(e);go()});
-function table(){const t={};L.teams.forEach(n=>t[n]={n,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,ep:+(L.ep||{})[n]||0});
+const saveL=()=>{L.matches.forEach(m=>{if(!m.id)m.id=Math.random().toString(36).slice(2,9)});return(M?updateDoc(LD,{teams:L.teams,matches:L.matches,players:L.players,logos:L.logos,ep:L.ep}):setDoc(LD,L)).catch(e=>{msg="Not saved: "+e.code;fail(e);go()})};
+function table(){const t={};L.teams.forEach(n=>t[n]={n,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,f:[],ep:+(L.ep||{})[n]||0});
 L.matches.forEach(m=>{const a=t[m.h],b=t[m.a];if(m.hs==null||m.as==null||!a||!b)return;a.p++;b.p++;a.gf+=m.hs;a.ga+=m.as;b.gf+=m.as;b.ga+=m.hs;
+a.f.push(m.hs>m.as?"W":m.hs<m.as?"L":"D");b.f.push(m.hs>m.as?"L":m.hs<m.as?"W":"D");
 if(m.hs>m.as){a.w++;a.pts+=3;b.l++}else if(m.hs<m.as){b.w++;b.pts+=3;a.l++}else{a.d++;b.d++;a.pts++;b.pts++}});
 return Object.values(t).sort((x,y)=>(y.pts+y.ep)-(x.pts+x.ep)||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||x.n.localeCompare(y.n))}
 function gen(teams){const t=[...teams];if(t.length%2)t.push(null);const n=t.length,o=[];
 for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=t[i],b=t[n-1-i];if(a&&b)o.push({md:r+1,h:r%2?b:a,a:r%2?a:b,hs:null,as:null})}t.splice(1,0,t.pop())}return o}
+const mid=m=>m.id||m.md+"~"+m.h+"~"+m.a;
+const fdots=f=>f.slice(-5).map(x=>`<i class="fm ${x}" title="${x=="W"?"Win":x=="D"?"Draw":"Loss"}">${x}</i>`).join("");
+const fxCard=(m,k)=>{const pl=m.hs!=null&&m.as!=null,w=pl?(m.hs>m.as?"h":m.hs<m.as?"a":"d"):"";
+ return`<a class="mc in" style="--i:${k}" href="#match/${encodeURIComponent(mid(m))}"><div class="mh"><span>MD ${m.md}${m.when?" · "+E(m.when):""}</span><span class="bd ${pl?"ft":"up"}">${pl?"FT":"UPCOMING"}</span></div><div class="mm"><span class="tl ${w=="h"?"win":""}">${E(m.h)}${cr(m.h)}</span><b class="sc2">${pl?m.hs+" – "+m.as:"vs"}</b><span class="tr2 ${w=="a"?"win":""}">${cr(m.a)}${E(m.a)}</span></div></a>`};
+let FXmd=null;const MX=new Set();
 const card=(p,i,c)=>`<a class="${c} in" style="--i:${i}" href="#post/${p.id}">${im(p)}<div class="cap h">${E(p.title)}<small>♥ ${p.likes||0} · 👁 ${p.views||0}</small></div></a>`;
 const V={
 home(){const p=P[0];return`${LV.on?`<a class="livebar in" href="#live"><i class="dot"></i>Live now: ${E(LV.title)}<b>Watch</b></a>`:""}<div class="grid"><div>${p?card(p,0,"hero"):'<div class="pan in">No news yet.</div>'}<div class="cards">${P.slice(1).map((x,i)=>card(x,i+1,"card")).join("")}</div></div>
-<aside><div class="pan in"><h3 class="h">Next up</h3>${L.matches.filter(m=>m.hs==null).slice(0,6).map(m=>`<div class="up"><b>${cr(m.h)}${E(m.h)}</b><small>MD ${m.md}</small><b>${E(m.a)}${cr(m.a).replace('margin-right:8px','')}</b></div>`).join("")||'<span class="mut">No fixtures yet.</span>'}</div>
+<aside><div class="pan in"><h3 class="h">Next up</h3>${L.matches.filter(m=>m.hs==null).slice(0,6).map(m=>`<a class="up" href="#match/${encodeURIComponent(mid(m))}"><b>${cr(m.h)}${E(m.h)}</b><small>MD ${m.md}</small><b>${E(m.a)}${cr(m.a)}</b></a>`).join("")||'<span class="mut">No fixtures yet.</span>'}</div>
 <div class="pan in" style="--i:2"><h3 class="h">${E(T("cta","Want to help out?"))}</h3><p class="mut">${E(T("cta_i","We are looking for referees."))}</p><a class="btn" href="#apply">${E(T("cta_b","Apply now"))}</a></div></aside></div>`},
-table(){const t=table();return`${back}${H("table","League table")}<div class="pan scroll"><table><thead><tr><th>#</th><th>CLUB</th><th>PLD</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>EP</th><th>PTS</th></tr></thead><tbody>${t.map((r,i)=>`<tr style="--i:${i}"><td>${i+1}</td><td>${cr(r.n)}${E(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf-r.ga}</td><td>${r.ep}</td><td>${r.pts+r.ep}</td></tr>`).join("")}</tbody></table>${t.length?"":'<p class="mut">No teams yet.</p>'}${L.note?`<p class="mut" style="font-size:11px;text-align:center">${E(L.note)}</p>`:""}</div>`},
-fixtures(){const mds=[...new Set(L.matches.map(m=>m.md))];return`${back}${H("fixtures","Fixtures & results")}${mds.map(d=>`<h3 class="h mut">Matchday ${d}</h3>${L.matches.filter(m=>m.md==d).map((m,i)=>`<div class="fx in" style="--i:${i}"><span>${E(m.h)} ${cr(m.h).replace("margin-right:8px","")}</span><span class="s">${m.hs==null?"vs":m.hs+" – "+m.as}</span><span>${cr(m.a)}${E(m.a)}</span></div>`).join("")}`).join("")||'<p class="mut">No fixtures yet.</p>'}`},
+table(){const t=table(),n=t.length;return`${back}${H("table","League table")}<div class="pan scroll tbl"><table><thead><tr><th>#</th><th>CLUB</th><th>PLD</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>EP</th><th>PTS</th><th>FORM</th></tr></thead><tbody>${t.map((r,i)=>{const gd=r.gf-r.ga;return`<tr class="tr ${i==0?"first":""} ${n>4&&i>=n-2?"last":""}" style="--i:${i}" data-go="team/${encodeURIComponent(r.n)}"><td><span class="rk">${i+1}</span></td><td class="cl">${cr(r.n)}${E(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="gd ${gd>0?"pos":gd<0?"neg":""}">${gd>0?"+":""}${gd}</td><td>${r.ep}</td><td><b>${r.pts+r.ep}</b></td><td style="white-space:nowrap">${fdots(r.f)||'<span class="mut">-</span>'}</td></tr>`}).join("")}</tbody></table>${t.length?"":'<p class="mut">No teams yet.</p>'}</div><p class="mut" style="font-size:12px">Click a team to see its profile and matches. Form shows the last 5 results.${L.note?" "+E(L.note):""}</p>`},
+fixtures(){const mds=[...new Set(L.matches.map(m=>m.md))].sort((a,b)=>a-b);
+ if(!mds.length)return`${back}${H("fixtures","Fixtures & results")}<p class="mut">No fixtures yet.</p>`;
+ const up=L.matches.find(m=>m.hs==null),sel=FXmd!=null&&mds.includes(FXmd)?FXmd:(up?up.md:mds[mds.length-1]);
+ return`${back}${H("fixtures","Fixtures & results")}<div class="chips">${mds.map(d=>`<button class="pill ${d==sel?"on":""}" data-a="fxmd" data-md="${d}">MD ${d}</button>`).join("")}</div><div class="fxl">${L.matches.filter(m=>m.md==sel).map((m,k)=>fxCard(m,k)).join("")}</div>`},
+match(id){const key=decodeURIComponent(id||""),m=L.matches.find(x=>mid(x)==key);if(!m)return`${back}<p class="mut">Match not found.</p>`;
+ const pl=m.hs!=null&&m.as!=null,t=table(),rk=n=>t.findIndex(x=>x.n==n)+1,row=n=>t.find(x=>x.n==n)||{pts:0,ep:0,f:[]};
+ const h2h=L.matches.filter(x=>x!==m&&x.hs!=null&&x.as!=null&&((x.h==m.h&&x.a==m.a)||(x.h==m.a&&x.a==m.h)));
+ const ev=(m.events||"").split("\n").map(x=>x.trim()).filter(Boolean),info=[["Matchday",m.md],["Date / time",m.when],["Venue",m.venue],["Referee",m.ref]].filter(x=>x[1]);
+ const side=n=>`<a class="ms" href="#team/${encodeURIComponent(n)}">${cr(n)}<b class="h">${E(n)}</b><small class="mut">#${rk(n)||"-"} · ${row(n).pts+row(n).ep} pts</small><span>${fdots(row(n).f)}</span></a>`;
+ return`${back}<a class="pill" href="#fixtures">← All fixtures</a><div class="mhero in"><div class="mb">${side(m.h)}<div><div class="big">${pl?m.hs+" – "+m.as:"VS"}</div><span class="bd ${pl?"ft":"up"}">${pl?"FULL TIME":"UPCOMING"}</span></div>${side(m.a)}</div></div>
+${m.notes?`<div class="pan"><h3 class="h">Summary</h3><p style="margin:0">${E(m.notes)}</p></div>`:""}
+${info.length?`<div class="pan"><h3 class="h">Match info</h3><div class="ig">${info.map(([k,v])=>`<div><small class="mut">${k}</small><div><b>${E(v)}</b></div></div>`).join("")}</div></div>`:""}
+${/^https:\/\//.test(m.link||"")?`<p><a class="btn" href="${E(m.link)}" target="_blank" rel="noopener noreferrer">▶ Watch / replay</a></p>`:""}
+${ev.length?`<div class="pan"><h3 class="h">Match events</h3>${ev.map(x=>`<div class="up2"><span>${E(x)}</span></div>`).join("")}</div>`:""}
+<div class="pan"><h3 class="h">Head to head</h3>${h2h.length?h2h.map(x=>`<a class="up2" href="#match/${encodeURIComponent(mid(x))}"><span>MD ${x.md}: ${E(x.h)} ${x.hs} – ${x.as} ${E(x.a)}</span></a>`).join(""):'<span class="mut">No earlier meetings this season.</span>'}</div>`},
+team(id){const n=decodeURIComponent(id||""),t=table(),r=t.find(x=>x.n==n);if(!r)return`${back}<p class="mut">Team not found.</p>`;
+ const rk=t.indexOf(r)+1,ms=L.matches.filter(m=>m.h==n||m.a==n),pls=L.players.filter(p=>p.t==n);
+ return`${back}<a class="pill" href="#table">← Standings</a><div class="mhero in tp">${cr(n)}<h2 class="t h" style="margin:0">${E(n)}</h2><span class="mut">#${rk} · ${r.pts+r.ep} points</span><div class="stg">${[["Played",r.p],["Won",r.w],["Drawn",r.d],["Lost",r.l],["GF",r.gf],["GA",r.ga],["GD",r.gf-r.ga]].map(([k,v])=>`<div><b>${v}</b><small class="mut">${k}</small></div>`).join("")}</div><div>${fdots(r.f)}</div></div>
+<div class="pan"><h3 class="h">Matches</h3><div class="fxl">${ms.map((m,k)=>fxCard(m,k)).join("")||'<span class="mut">No matches yet.</span>'}</div></div>
+${pls.length?`<div class="pan"><h3 class="h">Players</h3>${pls.map(p=>`<div class="up2"><span>${E(p.n)}</span><b>${p.g||0} G · ${p.a||0} A</b></div>`).join("")}</div>`:""}`},
 players(){const S=[["Goals","g"],["Assists","a"],["Shots on target","sot"],["Shots saved","sv"]];
 return`${back}${H("players","Player stats")}<div class="pgrid">${S.map(([t,k],i)=>{const r=[...L.players].filter(p=>p[k]>0).sort((x,y)=>y[k]-x[k]).slice(0,5);return`<div class="pan in" style="--i:${i}"><h3 class="h">${t}</h3>${r.map((p,j)=>`<div class="up2"><span>${j+1}. ${p.t?cr(p.t):""}${E(p.n)}</span><b>${p[k]}</b></div>`).join("")||'<span class="mut">No data yet.</span>'}</div>`}).join("")}</div>`},
 teamstats(){const t=table();return`${back}${H("teamstats","Team stats")}<div class="pan scroll"><table class="l"><thead><tr><th>CLUB</th><th>PLD</th><th>GF</th><th>GA</th><th>GD</th><th>GF/G</th><th>GA/G</th></tr></thead><tbody>${t.map((r,i)=>`<tr style="--i:${i}"><td>${cr(r.n)}${E(r.n)}</td><td>${r.p}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gf-r.ga}</td><td>${r.p?(r.gf/r.p).toFixed(1):"-"}</td><td>${r.p?(r.ga/r.p).toFixed(1):"-"}</td></tr>`).join("")}</tbody></table>${t.length?"":'<p class="mut">No teams yet.</p>'}</div>`},
@@ -353,7 +411,7 @@ ${L.teams.map((n,i)=>`<div class="r">${cr(n)}<input data-rn="${i}" value="${E(n)
 <h3 class="h">Players</h3><div class="r"><input id="pn" placeholder="Player name"><select id="ptm"><option value="">No team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><button class="btn" data-a="addplayer">Add</button></div>
 ${L.players.map((p,i)=>`<div class="r"><input data-pn="${i}" value="${E(p.n)}" style="flex:1"><select data-pt="${i}"><option value="">No team</option>${L.teams.map(n=>`<option ${n==p.t?"selected":""}>${E(n)}</option>`).join("")}</select>${[["g","Goals"],["a","Assists"],["sot","On target"],["sv","Saved"]].map(([k,t])=>`<input type="number" min="0" title="${t}" data-pl="${i}" data-k="${k}" value="${p[k]}">`).join("")}<button class="pill" data-a="rmplayer" data-i="${i}">✕</button></div>`).join("")}<p class="mut">Order of numbers: goals, assists, shots on target, shots saved.</p>
 <h3 class="h">Add a match</h3><div class="r"><input id="mmd" type="number" min="1" value="1" title="Matchday"><select id="mh"><option value="">Home team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><select id="ma"><option value="">Away team</option>${L.teams.map(n=>`<option>${E(n)}</option>`).join("")}</select><button class="btn" data-a="addmatch">Add</button></div>
-<h3 class="h">Results</h3>${ms.map(d=>`<p class="mut">Matchday ${d}</p>${L.matches.map((m,i)=>m.md==d?`<div class="r"><span style="flex:1;text-align:right">${E(m.h)}</span><input type="number" min="0" data-m="${i}" data-k="hs" value="${m.hs??""}"><input type="number" min="0" data-m="${i}" data-k="as" value="${m.as??""}"><span style="flex:1">${E(m.a)}</span><button class="pill" data-a="rmmatch" data-i="${i}" title="Delete match">✕</button></div>`:"").join("")}`).join("")||'<p class="mut">Add teams, then generate fixtures.</p>'}</div>`}};
+<h3 class="h">Results</h3>${ms.map(d=>`<p class="mut">Matchday ${d}</p>${L.matches.map((m,i)=>m.md==d?`<div class="r"><span style="flex:1;text-align:right">${E(m.h)}</span><input type="number" min="0" data-m="${i}" data-k="hs" value="${m.hs??""}"><input type="number" min="0" data-m="${i}" data-k="as" value="${m.as??""}"><span style="flex:1">${E(m.a)}</span><button class="pill" data-a="rmmatch" data-i="${i}" title="Delete match">✕</button><button class="pill" data-a="mexp" data-i="${i}">Info</button></div>${MX.has(i)?`<div class="pan"><div class="r"><input data-mi="${i}" data-k="when" placeholder="Date / time" value="${E(m.when||"")}"><input data-mi="${i}" data-k="venue" placeholder="Venue" value="${E(m.venue||"")}"><input data-mi="${i}" data-k="ref" placeholder="Referee" value="${E(m.ref||"")}"></div><div class="r"><input data-mi="${i}" data-k="link" placeholder="Watch / replay link (https://...)" value="${E(m.link||"")}"></div><div class="r"><input data-mi="${i}" data-k="notes" placeholder="Short match summary" value="${E(m.notes||"")}"></div><div class="r"><textarea rows="3" data-mi="${i}" data-k="events" placeholder="Match events, one per line, e.g. 5' Goal - Kadell Daniel (Ice FC)">${E(m.events||"")}</textarea></div></div>`:""}`:"").join("")}`).join("")||'<p class="mut">Add teams, then generate fixtures.</p>'}</div>`}};
 function go(){const r=R.split("/"),k=r[0],ap=$("#apply"),a=$("#app");
 ap.classList.toggle("off",k!="apply");a.hidden=k=="apply";$("#lg").textContent=U?(M?M.name||"Moderator":ADM?"Admin":"Account"):"Log in";$("#nl").classList.toggle("on",!!LV.on);$("#logo").textContent=L.name;$("#apt").textContent=T("apply","Become a referee");$("#api").textContent=T("apply_i","");$("#ft").textContent=L.name;document.title=L.name;
 if(k!="apply")a.innerHTML='<div class="pg">'+(Object.hasOwn(V,k)?V[k](r[1]):V.home())+"</div>";if(k=="post"&&r[1]&&P.some(x=>x.id==r[1]))seen(r[1]);if(k=="live")mount();DRmounted=k=="draw"||k=="stage";if(DRmounted)drawMount();document.body.classList.toggle("stg",k=="stage")}
@@ -383,7 +441,8 @@ else if(d.ep!=null){L.ep={...L.ep,[L.teams[d.ep]]:+e.target.value||0}}
 else if(d.pl!=null){L.players[d.pl][d.k]=+e.target.value||0}
 else if(d.pn!=null){L.players[d.pn].n=e.target.value}else if(d.pt!=null){L.players[d.pt].t=e.target.value}
 else if(d.pg!=null){L.pg={...L.pg,[d.pg]:e.target.value}}
-else if(d.pa!=null){L.partners[d.pa][d.k]=e.target.value}else return;clearTimeout(tm);tm=setTimeout(saveL,700)});
+else if(d.pa!=null){L.partners[d.pa][d.k]=e.target.value}
+else if(d.mi!=null){L.matches[d.mi][d.k]=e.target.value}else return;clearTimeout(tm);tm=setTimeout(saveL,700)});
 document.addEventListener("click",async e=>{const d=e.target.dataset.a;if(!d||!d.startsWith("dr_"))return;
 try{
  if(d=="dr_start"){if(L.teams.length<2){alert("Add at least 2 teams first.");return}DRauto=false;await setDoc(doc(db,"draw","main"),{order:shuf([...L.teams]),step:0,mode:DRw.mode,groups:DRw.groups,md:DRw.md,ts:Date.now()})}
@@ -394,7 +453,7 @@ try{
  else if(d=="dr_voice"){VOICE=!VOICE;if(VOICE)say("Voice on");drawCtl()}
  else if(d=="dr_read")say(results(),true)
 }catch(er){fail(er)}});
-document.addEventListener("click",async e=>{const l=e.target.closest("a[href^='#']");if(l){e.preventDefault();R=l.getAttribute("href").slice(1);try{location.hash=R}catch(x){}msg="";go();scrollTo(0,0);return}const d=e.target.dataset;if(!d.a||d.a.startsWith("dr_"))return;
+document.addEventListener("click",async e=>{const g=e.target.closest("[data-go]");if(g){R=g.dataset.go;try{location.hash=R}catch(x){}msg="";go();scrollTo(0,0);return}const l=e.target.closest("a[href^='#']");if(l){e.preventDefault();R=l.getAttribute("href").slice(1);try{location.hash=R}catch(x){}msg="";go();scrollTo(0,0);return}const d=e.target.dataset;if(!d.a||d.a.startsWith("dr_"))return;
 try{if(d.a=="in"){const li=$("#em").value.trim();await signInWithEmailAndPassword(auth,li.includes("@")?li:li.toLowerCase()+"@rbl.local",$("#pw").value);msg=""}
 else if(d.a=="out"){try{sessionStorage.removeItem("g"+U.uid)}catch(e){}GM=false;await signOut(auth)}
 else if(d.a=="golive"){const url=(LVd.url??LV.url??"").trim(),title=(LVd.title??LV.title??"").trim()||"Live now";if(!url){msg="Paste a stream link first.";go();return}
@@ -402,6 +461,8 @@ await setDoc(doc(db,"live","main"),{on:true,title,url,since:Date.now()});msg="Yo
 else if(d.a=="endlive"){const t=LV.title,was=LV.on;await setDoc(doc(db,"live","main"),{on:false},{merge:true});msg="Stream ended.";if(LVd.ann&&was)await announce(t||"the stream",true)}
 else if(d.a=="annc")await announce(LV.title||"Live now");
 else if(d.a=="savewh"){const u=(LVd.wh||"").trim();if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(u)){msg="That is not a Discord webhook link.";go();return}await setDoc(doc(db,"secrets","discord"),{url:u});LVd.wh="";msg="Webhook saved."}
+else if(d.a=="fxmd"){FXmd=+d.md}
+else if(d.a=="mexp"){const k=+d.i;MX.has(k)?MX.delete(k):MX.add(k)}
 else if(d.a=="like"){const k="l"+d.id,p=P.find(x=>x.id==d.id);if(lsGet(k)){if(p&&(p.likes||0)>0)await updateDoc(doc(db,"posts",d.id),{likes:increment(-1)});lsSet(k,null)}else{await updateDoc(doc(db,"posts",d.id),{likes:increment(1)});lsSet(k,"1")}}
 else if(d.a=="addpartner"){const n=$("#pnm").value.trim(),u=$("#plg").value.trim(),w=$("#pwb").value.trim();if(!n){msg="Enter a partner name.";go();return}if((u&&!/^https:\/\//.test(u))||(w&&!/^https:\/\//.test(w))){msg="Links must start with https://";go();return}L.partners=[...L.partners,{n,u,w}];await saveL()}
 else if(d.a=="rmpartner"){L.partners.splice(d.i,1);await saveL()}
