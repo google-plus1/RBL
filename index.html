@@ -98,15 +98,21 @@ h2.t{background:linear-gradient(90deg,#fff 40%,var(--y) 50%,#fff 60%);background
 .fm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font:900 10px Archivo,Arial;font-style:normal;margin-right:3px;color:#000}
 .fm.W{background:#35d07f}.fm.D{background:#c9c9cf}.fm.L{background:#ff5d73}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
-.fxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.fxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
 .mc{display:block;background:var(--pan);border-radius:12px;padding:12px 14px;transition:transform .2s,box-shadow .2s,background .2s;border:1px solid transparent}
 .mc:hover{transform:translateY(-3px);background:#333336;border-color:var(--y);box-shadow:0 10px 24px #0008}
 .mh{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);margin-bottom:8px}
 .bd{border-radius:20px;padding:2px 10px;font-weight:900;font-size:10px;letter-spacing:.06em;display:inline-block}
 .bd.ft{background:#35d07f;color:#00331a}.bd.up{background:#3a3a3d;color:#ddd}
-.mm{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-weight:900;font-style:italic;text-transform:uppercase}
-.mm .tl{text-align:right}.mm .tl .cr{margin:0 0 0 8px}.mm .tr2 .cr{margin:0 8px 0 0}.mm .win{color:var(--y)}
-.sc2{background:#111;border-radius:8px;padding:6px 12px;min-width:64px;text-align:center;font-size:18px;color:var(--y)}
+.mm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:900;font-style:italic;text-transform:uppercase}
+.mm .tl,.mm .tr2{display:flex;align-items:center;gap:8px;min-width:0}
+.mm .tl{justify-content:flex-end;text-align:right}.mm .tr2{justify-content:flex-start;text-align:left}
+.mm .cr{margin:0;flex:none}.nm{min-width:0;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.mm .win{color:var(--y)}
+.up{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+.up b{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.15;overflow-wrap:anywhere}
+.up b .cr{margin:0;flex:none}.up b:last-child{justify-content:flex-end;text-align:right}
+.sc2{background:#111;border-radius:8px;padding:6px 10px;min-width:56px;text-align:center;font-size:18px;color:var(--y)}
 .mhero{background:linear-gradient(145deg,#12408a,#06214f);border-radius:16px;padding:22px;margin:14px 0;text-align:center;border:1px solid #ffffff22}
 .mb{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
 .ms{display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .2s}.ms:hover{transform:scale(1.04)}
@@ -347,7 +353,7 @@ for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=t[i],b=t[n-1-i];if(a&&b)o.
 const mid=m=>m.id||m.md+"~"+m.h+"~"+m.a;
 const fdots=f=>f.slice(-5).map(x=>`<i class="fm ${x}" title="${x=="W"?"Win":x=="D"?"Draw":"Loss"}">${x}</i>`).join("");
 const fxCard=(m,k)=>{const pl=m.hs!=null&&m.as!=null,w=pl?(m.hs>m.as?"h":m.hs<m.as?"a":"d"):"";
- return`<a class="mc in" style="--i:${k}" href="#match/${encodeURIComponent(mid(m))}"><div class="mh"><span>MD ${m.md}${m.when?" · "+E(m.when):""}</span><span class="bd ${pl?"ft":"up"}">${pl?"FT":"UPCOMING"}</span></div><div class="mm"><span class="tl ${w=="h"?"win":""}">${E(m.h)}${cr(m.h)}</span><b class="sc2">${pl?m.hs+" – "+m.as:"vs"}</b><span class="tr2 ${w=="a"?"win":""}">${cr(m.a)}${E(m.a)}</span></div></a>`};
+ return`<a class="mc in" style="--i:${k}" href="#match/${encodeURIComponent(mid(m))}"><div class="mh"><span>MD ${m.md}${m.when?" · "+E(m.when):""}</span><span class="bd ${pl?"ft":"up"}">${pl?"FT":"UPCOMING"}</span></div><div class="mm"><span class="tl ${w=="h"?"win":""}"><span class="nm">${E(m.h)}</span>${cr(m.h)}</span><b class="sc2">${pl?m.hs+" – "+m.as:"vs"}</b><span class="tr2 ${w=="a"?"win":""}">${cr(m.a)}<span class="nm">${E(m.a)}</span></span></div></a>`};
 let FXmd=null;const MX=new Set();
 const card=(p,i,c)=>`<a class="${c} in" style="--i:${i}" href="#post/${p.id}">${im(p)}<div class="cap h">${E(p.title)}<small>♥ ${p.likes||0} · 👁 ${p.views||0}</small></div></a>`;
 const V={
